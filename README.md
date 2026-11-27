@@ -102,6 +102,19 @@ Every major issue encountered during bring-up, tuning, and print-quality optimiz
 - **Root Cause:** Full-speed WiFi bursts overwhelm ESP32 AsyncWebServer flash writes; an aborted upload leaves the OTA handle open until reboot.
 - **Verified Fix:** Always rate-limit OTA uploads with `--limit-rate 90k` (completes cleanly in ~15 seconds with `HTTP/1.1 200 OK {"status":"3"}`). If an OTA handle ever stalls, reset via `http://<PRINTER_IP>/command?commandText=%5BESP444%5DRESTART`.
 
+### Issue 10: SD Card 8.3 Filename Truncation, Missing Upload Timestamps & Oldest-First Ordering
+- **Symptom:** Uploaded `.gcode` files showed only truncated 8.3 DOS names (`IBRAHI~1.GCO`), empty `datetime`, and random FAT directory order, making it impossible to identify the latest uploaded print file when the SD card filled up.
+- **Verified Fix (Vendored `firmware/mks tinybee marlin/lib/ESP3DLib`):**
+  - Stored original full filenames + Unix epoch timestamps in SPIFFS `/sdmeta.tsv` on upload (and removed cleanly on delete), plus collision-safe 8.3 slot indexing (`~1..~20`) so similar names never overwrite each other (`sd_ESP32.cpp` preserves `~` on `open()`/`remove()`).
+  - Decoded FAT32 `lastWriteDate`/`lastWriteTime` (fallback `creationDate`/`creationTime`) in `ESP_SD::readDir()` so files copied via PC also report accurate timestamps.
+  - Enabled NTP (`UTC+6`) + disabled ESP32 WiFi modem sleep (`WiFi.setSleep(false)`, `WIFI_PS_NONE`) in `wificonfig.cpp`, added an **8 KB sector-aligned RAM write buffer** in `web_server.cpp` (`SDFile_direct_upload`), and eliminated per-packet `vTaskDelay(1)` / `card_status()` stalls during streaming transfers.
+  - Both WebUI and Android App sort SD files **newest-first (`ts` desc)** by default, display full untruncated filenames + upload timestamps + live `KB/s` transfer throughput, and execute `M23` / `delete` using exact `shortname`.
+
+### Issue 11: AI-Slop WebUI Styling & Mobile Control App (`unslop` + Warm Tactile Claymorphism)
+- **WebUI Redesign (`firmware/webUI/index.html` → `index.html.gz`, 16.6 KB):** Rebuilt from scratch with Warm Tactile Claymorphism (light warm putty `#efece6` / espresso `#1b1a18` dark clay, terracotta `#c85a32` accent, sculpted coordinate status bezel, live thermal curve, 3D 4×4 mesh viewer, `M900` Linear Advance & `M413` PLR tuning, newest-first SD file manager with live `KB/s` upload readout, zero emojis/glows/purple gradients).
+- **Native Android Studio App (`android-app/`):** Built in **Kotlin + Jetpack Compose** (matching Warm Tactile Claymorphism 1:1) using OkHttp 4 WebSocket (`:81`) + HTTP + 32 KB streaming upload client, covering Home/Thermal/Print Overrides, Motion/Extruder/Babystep Z/BLTouch/4×4 Bed Mesh, Files (full names, timestamps, newest-first, live `KB/s` upload), Tune & G-code Console, and Settings/OTA.
+- **Ready-to-Install APK:** [`android-app/release/MKS-TinyBee-Studio-debug.apk`](android-app/release/MKS-TinyBee-Studio-debug.apk) (compiled with Android Studio JDK 21 + Gradle 8.7).
+
 ---
 
 ## 3. Build, Flash & Backup Commands
@@ -127,8 +140,9 @@ curl.exe -i -m 30 -F "path=/" -F "myfile[]=@firmware/webUI/index.html.gz;filenam
 ---
 
 ## 4. Repository Layout
-- `firmware/mks tinybee marlin/` — Full Marlin `bugfix-2.1.x` source & tuned `Configuration.h` / `Configuration_adv.h`
+- `android-app/` — Native Kotlin + Jetpack Compose Android Studio project (`MKS TinyBee` app + ready APK in `android-app/release/MKS-TinyBee-Studio-debug.apk`)
+- `firmware/mks tinybee marlin/` — Full Marlin `bugfix-2.1.x` source, tuned configs, and vendored `lib/ESP3DLib`
 - `firmware/firmware.bin` — Latest compiled ready-to-flash binary
-- `firmware/webUI/` — Custom `MKS TinyBee Studio` WebUI (`index.html` + `index.html.gz`)
+- `firmware/webUI/` — Warm Claymorphism WebUI (`index.html` + `index.html.gz`)
 - `slicer-profiles/OrcaSlicer/` — Backed-up Orca Slicer machine, process, and filament JSON profiles
 - `hardware/` & `docs/` — MKS TinyBee V1.0 schematics, pinouts, and original Makerbase documentation

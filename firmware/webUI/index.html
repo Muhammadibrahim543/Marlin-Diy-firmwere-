@@ -1,1022 +1,1448 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>MKS TinyBee Studio — Marlin WebUI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MKS TinyBee · Printer Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#edf0f7;
-  --surface:#f7f9fd;
-  --surface-2:#eff2f9;
-  --inset:#e4e8f3;
-  --text:#1e2436;
-  --muted:#6b7490;
-  --border:rgba(255,255,255,.8);
-  --line:rgba(130,142,178,.18);
-  --clay:0 18px 36px -14px rgba(88,104,148,.22), 0 4px 12px rgba(88,104,148,.07), inset 0 2px 3px rgba(255,255,255,.95), inset 0 -3px 6px rgba(176,188,218,.22);
-  --clay-sm:0 6px 14px -4px rgba(88,104,148,.18), 0 2px 4px rgba(88,104,148,.06), inset 0 1.5px 2px rgba(255,255,255,.95), inset 0 -2px 4px rgba(176,188,218,.2);
-  --clay-in:inset 3px 3px 7px rgba(162,174,208,.36), inset -3px -3px 7px rgba(255,255,255,.88);
-  --pri:#4f6ef7; --pri2:#3b5bdb;
-  --ok:#10b981; --ok2:#059669;
-  --warn:#f59e0b; --warn2:#d97706;
-  --dan:#f43f5e; --dan2:#e11d48;
-  --hot:#e11d48; --bed:#3b82f6;
-  --r-xl:24px; --r-lg:16px; --r-md:12px;
+  --bg:#efece6;--card:#f7f5f0;--card-hi:#fcfbf8;--well:#e5e0d8;
+  --ink:#23201c;--ink2:#635d54;--muted:#837c72;--line:rgba(35,32,28,.09);
+  --pri:#c85a32;--pri-h:#b24d28;--pri-t:rgba(200,90,50,.12);
+  --ok:#3d7a5a;--ok-t:rgba(61,122,90,.12);
+  --warn:#b57924;--warn-t:rgba(181,121,36,.12);
+  --bad:#b83b3b;--bad-t:rgba(184,59,59,.12);
+  --bed-c:#3b6e9c;--bed-t:rgba(59,110,156,.12);
+  --sh-card:0 10px 24px rgba(35,32,28,.08),0 2px 6px rgba(35,32,28,.05),inset 0 1px 0 rgba(255,255,255,.78);
+  --sh-btn:0 3px 8px rgba(35,32,28,.08),0 1px 2px rgba(35,32,28,.05),inset 0 1px 0 rgba(255,255,255,.72);
+  --sh-in:inset 0 2px 6px rgba(35,32,28,.10),inset 0 -1px 0 rgba(255,255,255,.65);
+  --sh-pri:0 4px 12px rgba(35,32,28,.16),inset 0 1px 0 rgba(255,255,255,.26);
+  --r-card:20px;--r-ctrl:12px;--r-pill:8px;
+  --font:'DM Sans',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
 }
-[data-theme="dark"]{
-  --bg:#131722;
-  --surface:#1c2233;
-  --surface-2:#22293d;
-  --inset:#10141f;
-  --text:#eef2ff;
-  --muted:#8d97b5;
-  --border:rgba(255,255,255,.07);
-  --line:rgba(255,255,255,.07);
-  --clay:0 20px 42px -12px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.28), inset 0 1.5px 2px rgba(255,255,255,.09), inset 0 -3px 6px rgba(0,0,0,.35);
-  --clay-sm:0 8px 16px -4px rgba(0,0,0,.45), inset 0 1px 1.5px rgba(255,255,255,.09), inset 0 -2px 4px rgba(0,0,0,.35);
-  --clay-in:inset 3px 3px 8px rgba(0,0,0,.55), inset -2px -2px 6px rgba(255,255,255,.04);
-  --hot:#fb7185; --bed:#60a5fa;
+html.dark{
+  --bg:#1b1a18;--card:#242220;--card-hi:#2c2a27;--well:#141311;
+  --ink:#f0ece4;--ink2:#a69f95;--muted:#7d776e;--line:rgba(240,236,228,.09);
+  --pri:#d96b43;--pri-h:#c85a32;--pri-t:rgba(217,107,67,.16);
+  --ok:#559e77;--ok-t:rgba(85,158,119,.16);
+  --warn:#d4963a;--warn-t:rgba(212,150,58,.16);
+  --bad:#d95757;--bad-t:rgba(217,87,87,.16);
+  --bed-c:#5a94c7;--bed-t:rgba(90,148,199,.16);
+  --sh-card:0 12px 28px rgba(0,0,0,.44),0 2px 6px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.06);
+  --sh-btn:0 4px 10px rgba(0,0,0,.36),0 1px 2px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05);
+  --sh-in:inset 0 2px 6px rgba(0,0,0,.48),inset 0 -1px 0 rgba(255,255,255,.04);
+  --sh-pri:0 4px 12px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI Variable','Segoe UI',system-ui,sans-serif;
-  background:var(--bg);color:var(--text);font-size:13.5px;line-height:1.45;
-  -webkit-font-smoothing:antialiased;display:flex;overflow:hidden;
-}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
-.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
-svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 
-/* Sidebar */
-.side{width:84px;padding:20px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
-.logo{
-  width:46px;height:46px;border-radius:16px;display:grid;place-items:center;
-  color:#fff;font-weight:700;font-size:15px;letter-spacing:-.02em;margin-bottom:8px;
-  background:linear-gradient(145deg,var(--pri),var(--pri2));
-  box-shadow:0 10px 20px -6px rgba(79,110,247,.5), inset 0 1.5px 2px rgba(255,255,255,.45), inset 0 -2px 4px rgba(0,0,0,.22);
-}
-.nav-btn{
-  width:60px;height:54px;border:1px solid transparent;border-radius:16px;
-  background:transparent;color:var(--muted);cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font-size:10.5px;font-weight:500;transition:.16s ease;
-}
-.nav-btn svg.i{width:19px;height:19px}
-.nav-btn:hover{color:var(--text);background:var(--surface);box-shadow:var(--clay-sm);border-color:var(--border)}
-.nav-btn.active{color:var(--pri);background:var(--surface);box-shadow:var(--clay-in);font-weight:600}
-.sp{flex:1}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 20px 36px}
 
-/* Layout */
-.wrap{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 28px 10px;flex-wrap:wrap}
-.title h1{font-size:19px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-.ver-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--inset);box-shadow:var(--clay-in);color:var(--pri)}
-.title p{font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
-.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.chip{
-  display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
-  background:var(--surface);border:1px solid var(--border);box-shadow:var(--clay-sm);
-  font-size:12px;font-weight:500;
-}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--dan);box-shadow:0 0 0 3px rgba(244,63,94,.18)}
-.dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+/* Header & Sculpted Clay Status Bezel */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px;background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card);border:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:38px;height:38px;border-radius:var(--r-ctrl);background:var(--well);box-shadow:var(--sh-in);display:grid;place-items:center;color:var(--pri);flex-shrink:0}
+.brand h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:1.2}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 
-.content{flex:1;overflow-y:auto;padding:10px 28px 32px}
-.content::-webkit-scrollbar{width:8px}
-.content::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bezel{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:var(--r-ctrl);background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.conn-pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--ink2)}
+.bead{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background-color .2s var(--ease)}
+.bead.ok{background:var(--ok)}.bead.warn{background:var(--warn)}.bead.bad{background:var(--bad)}
+.bezel-sep{width:1px;height:16px;background:var(--line)}
+.coords{display:flex;gap:10px;font-size:12px;color:var(--ink2)}
+.coords b{color:var(--ink);font-weight:600}
 
-/* 12-Col Bento */
-.tab{display:none;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;max-width:1440px;margin:0 auto}
-.tab.active{display:grid}
-.c12{grid-column:span 12}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}
-@media(max-width:1120px){.c7,.c6,.c5{grid-column:span 12}}
+/* Navigation */
+.nav{display:flex;gap:8px;padding:6px;margin-bottom:18px;background:var(--well);border-radius:16px;box-shadow:var(--sh-in);border:1px solid var(--line);overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r-ctrl);border:1px solid transparent;background:transparent;color:var(--ink2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .16s var(--ease),background-color .16s var(--ease),transform .12s var(--ease)}
+.tab:hover{color:var(--ink)}
+.tab:active{transform:scale(.98)}
+.tab.active{background:var(--card-hi);color:var(--ink);font-weight:600;box-shadow:var(--sh-btn);border-color:var(--line)}
+.tab svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;opacity:.85}
+.tab.active svg{color:var(--pri);opacity:1}
 
-/* Clay Card */
-.card{
-  background:linear-gradient(160deg,var(--surface),var(--surface-2));
-  border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--clay);
-  padding:20px 22px;display:flex;flex-direction:column;gap:14px;
-}
-.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ch h3{font-size:14.5px;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;gap:9px}
-.ic{
-  width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
-  background:var(--inset);box-shadow:var(--clay-in);color:var(--pri);
-}
-.ic.hot{color:var(--hot)}.ic.ok{color:var(--ok)}.ic.bed{color:var(--bed)}
-.sub{font-size:12px;color:var(--muted);font-weight:500}
-.sep{height:1px;background:var(--line)}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.grow{flex:1;min-width:0}
+/* Layout & Cards */
+.sec{display:none}.sec.active{display:block;animation:fadeIn .18s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.span2{grid-column:span 2}
+@media(max-width:960px){.g3{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+@media(max-width:720px){.g2,.g3{grid-template-columns:1fr}.span2{grid-column:span 1}.coords{display:none}}
 
-/* Clay Buttons */
-button.b{
-  border:1px solid var(--border);cursor:pointer;padding:8px 14px;border-radius:var(--r-md);
-  font-weight:500;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  transition:.14s ease;background:linear-gradient(160deg,var(--surface),var(--surface-2));
-  box-shadow:var(--clay-sm);color:var(--text);white-space:nowrap;
-}
-button.b:hover{transform:translateY(-1px);color:var(--pri)}
-button.b:active{box-shadow:var(--clay-in);transform:translateY(0)}
-button.b.sm{padding:6px 11px;font-size:12px;border-radius:10px}
-button.b.pri,button.b.ok,button.b.warn,button.b.dan{border-color:transparent;color:#fff;font-weight:600}
-button.b.pri{background:linear-gradient(145deg,var(--pri),var(--pri2));box-shadow:0 8px 18px -6px rgba(79,110,247,.5),inset 0 1.5px 2px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.2)}
-button.b.pri:hover{color:#fff;filter:brightness(1.06)}
-button.b.ok{background:linear-gradient(145deg,var(--ok),var(--ok2));box-shadow:0 8px 18px -6px rgba(16,185,129,.45),inset 0 1.5px 2px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.18)}
-button.b.ok:hover{color:#fff;filter:brightness(1.06)}
-button.b.warn{background:linear-gradient(145deg,var(--warn),var(--warn2));box-shadow:0 8px 18px -6px rgba(245,158,11,.45),inset 0 1.5px 2px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.18)}
-button.b.warn:hover{color:#fff;filter:brightness(1.06)}
-button.b.dan{background:linear-gradient(145deg,var(--dan),var(--dan2));box-shadow:0 8px 18px -6px rgba(244,63,94,.45),inset 0 1.5px 2px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.18)}
-button.b.dan:hover{color:#fff;filter:brightness(1.06)}
+.card{background:var(--card);border-radius:var(--r-card);padding:18px;box-shadow:var(--sh-card);border:1px solid var(--line)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-t{display:flex;align-items:center;gap:9px}
+.card-t h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.card-t svg{width:18px;height:18px;stroke:var(--ink2);stroke-width:1.5;fill:none;flex-shrink:0}
+.sub{font-size:12px;color:var(--muted)}
 
-/* Inputs */
-input[type=number],input[type=text],select{
-  background:var(--inset);border:0;border-radius:11px;padding:8px 12px;outline:none;
-  box-shadow:var(--clay-in);color:var(--text);font-weight:500;min-width:0;font-size:13px;
-}
-input[type=number]:focus,input[type=text]:focus{box-shadow:var(--clay-in),0 0 0 2.5px rgba(79,110,247,.32)}
-input[type=file]{font-size:12px;color:var(--muted)}
-input[type=range]{-webkit-appearance:none;appearance:none;height:10px;border-radius:999px;background:var(--inset);box-shadow:var(--clay-in);outline:none;width:100%}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,var(--pri),var(--pri2));box-shadow:0 4px 10px rgba(79,110,247,.45),inset 0 1.5px 2px rgba(255,255,255,.45);cursor:pointer}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--pri);cursor:pointer}
-input[type=checkbox]{accent-color:var(--pri);width:15px;height:15px}
-label{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border-radius:var(--r-ctrl);border:1px solid var(--line);background:var(--card-hi);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;box-shadow:var(--sh-btn);white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease)}
+.btn:hover{background:var(--card)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;flex-shrink:0}
+.btn-pri{background:var(--pri);color:#fff;border-color:rgba(0,0,0,.08);box-shadow:var(--sh-pri)}
+.btn-pri:hover{background:var(--pri-h)}
+.btn-ok{background:var(--ok-t);color:var(--ok);border-color:rgba(61,122,90,.24)}
+.btn-bad{background:var(--bad);color:#fff;border-color:rgba(0,0,0,.1);box-shadow:var(--sh-pri)}
+.btn-bad-soft{background:var(--bad-t);color:var(--bad);border-color:rgba(184,59,59,.24)}
+.btn-sm{padding:6px 10px;font-size:12px;border-radius:var(--r-pill)}
+.btn-ic{width:34px;height:34px;padding:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
-/* Stat Tiles */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stats-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.stat{border-radius:var(--r-lg);padding:13px 10px;text-align:center;background:var(--inset);box-shadow:var(--clay-in)}
-.stat .l{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.stat .v{font-size:18px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
-.c-hot{color:var(--hot)}.c-bed{color:var(--bed)}.c-ind{color:var(--pri)}.c-ok{color:var(--ok)}
+/* Inputs & Recessed Wells */
+.inp{background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:7px 10px;font-size:13px;box-shadow:var(--sh-in);outline:none;min-width:0;transition:border-color .16s var(--ease)}
+.inp:focus{border-color:var(--pri)}
+.inp-sm{width:76px;text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.inp-w{width:100%}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink2);font-weight:500}
+.form-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
-.temp-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.input-pill{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r-md);background:var(--inset);box-shadow:var(--clay-in)}
-.input-pill input{background:transparent;box-shadow:none;padding:4px 6px;width:62px;text-align:center}
-.input-pill input:focus{box-shadow:none}
+/* Segmented pills */
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--well);border-radius:var(--r-ctrl);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.seg button{padding:5px 10px;border-radius:var(--r-pill);border:1px solid transparent;background:transparent;color:var(--ink2);font-size:12px;font-weight:500;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
+.seg button:active{transform:scale(.97)}
+.seg button.active{background:var(--card-hi);color:var(--ink);font-weight:600;box-shadow:var(--sh-btn);border-color:var(--line)}
+
+/* KPI Stat Blocks */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:540px){.stats{grid-template-columns:1fr}}
+.stat{padding:12px 14px;border-radius:14px;background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.stat-k{font-size:12px;color:var(--ink2);font-weight:500;display:flex;align-items:center;justify-content:space-between}
+.stat-v{font-size:24px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
+.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-pill);font-size:11px;font-weight:500;background:var(--card-hi);color:var(--ink2);border:1px solid var(--line)}
+.tag.hot{background:var(--pri-t);color:var(--pri);border-color:rgba(200,90,50,.22)}
+.tag.bed{background:var(--bed-t);color:var(--bed-c);border-color:rgba(59,110,156,.22)}
+.tag.ok{background:var(--ok-t);color:var(--ok);border-color:rgba(61,122,90,.22)}
+
+/* Thermal Curve */
+.chart-well{background:var(--well);border-radius:14px;padding:10px;box-shadow:var(--sh-in);border:1px solid var(--line);margin-top:12px}
+#tempChart{width:100%;height:172px;display:block}
+.legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--ink2);margin-top:8px}
+.lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+
+/* Progress Bar */
+.prog{height:10px;border-radius:99px;background:var(--well);box-shadow:var(--sh-in);overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;width:0%;background:var(--pri);border-radius:99px;transition:width .25s var(--ease)}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--ink2);margin:8px 0 12px}
+
+/* Range Slider */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:var(--well);box-shadow:var(--sh-in);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--pri);border:2px solid var(--card-hi);box-shadow:var(--sh-btn);cursor:pointer}
+.ovr{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.ovr-row{display:grid;grid-template-columns:56px 1fr 56px auto;align-items:center;gap:8px;font-size:12px}
 
 /* Jog Pad */
-.jog-area{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:2px 0}
-.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,52px);gap:8px}
-.pad button.b{padding:0;border-radius:15px;font-size:12.5px}
-.zcol{display:flex;flex-direction:column;gap:8px}
-.zcol button.b{width:70px;height:52px;border-radius:15px}
-.steps{display:flex;gap:3px;padding:4px;border-radius:12px;background:var(--inset);box-shadow:var(--clay-in)}
-.steps button{border:0;background:transparent;padding:5px 10px;border-radius:9px;cursor:pointer;font-weight:600;font-size:11.5px;color:var(--muted)}
-.steps button.sel{background:var(--pri);color:#fff;box-shadow:0 3px 8px rgba(79,110,247,.35)}
+.jog-layout{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+@media(max-width:560px){.jog-layout{grid-template-columns:1fr;justify-items:center}}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:8px;padding:12px;background:var(--well);border-radius:var(--r-card);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.pad button{padding:0;width:56px;height:56px;font-size:12px;font-weight:600;flex-direction:column;gap:2px}
+.z-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 
-/* Progress & Sliders */
-.bar{height:14px;border-radius:999px;background:var(--inset);box-shadow:var(--clay-in);overflow:hidden;padding:2px}
-.bar>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pri),#60a5fa);transition:width .3s}
-.srow{display:grid;grid-template-columns:76px 1fr 48px;gap:12px;align-items:center}
+/* Mesh Canvas */
+.mesh-well{background:var(--well);border-radius:16px;padding:10px;box-shadow:var(--sh-in);border:1px solid var(--line)}
+#meshCanvas{width:100%;height:300px;display:block;cursor:grab;border-radius:10px}
+#meshCanvas:active{cursor:grabbing}
+.mesh-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--ink2)}
+.ramp{width:110px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--bed-c),#d5cfc4,var(--pri));display:inline-block;vertical-align:middle;margin:0 6px}
 
-canvas{width:100%;border-radius:var(--r-lg);background:var(--inset);box-shadow:var(--clay-in);display:block}
-.term{background:var(--inset);border-radius:var(--r-lg);box-shadow:var(--clay-in);padding:12px 14px;height:360px;overflow-y:auto;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.55}
-.term .line{white-space:pre-wrap;word-break:break-all}
-.term .sent{color:var(--pri);font-weight:600}.term .err{color:var(--dan);font-weight:600}.term .ok{color:var(--ok)}.term .sys{color:var(--warn2)}
+/* Files Manager */
+.drop{border:2px dashed rgba(35,32,28,.16);border-radius:16px;padding:18px;text-align:center;background:var(--well);box-shadow:var(--sh-in);cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease);margin-bottom:14px}
+html.dark .drop{border-color:rgba(240,236,228,.16)}
+.drop:hover,.drop.drag{border-color:var(--pri);background:var(--pri-t)}
+.drop-t{font-size:14px;font-weight:600;color:var(--ink)}
+.drop-s{font-size:12px;color:var(--ink2);margin-top:3px}
+.up-box{display:none;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:var(--card-hi);border:1px solid var(--line);box-shadow:var(--sh-btn)}
+.up-box.show{display:block}
+.file-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.file-list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto;padding:2px}
+.file-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:14px;background:var(--card-hi);border:1px solid var(--line);box-shadow:var(--sh-btn)}
+.file-main{min-width:0;flex:1;display:flex;align-items:flex-start;gap:10px}
+.file-ic{width:34px;height:34px;border-radius:10px;background:var(--well);box-shadow:var(--sh-in);display:grid;place-items:center;color:var(--ink2);flex-shrink:0;margin-top:1px}
+.file-ic svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none}
+.file-name{font-size:13.5px;font-weight:600;color:var(--ink);word-break:break-word;line-height:1.35}
+.file-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;font-size:12px;color:var(--muted)}
+.file-acts{display:flex;gap:6px;flex-shrink:0}
+@media(max-width:600px){.file-item{flex-direction:column;align-items:stretch}.file-acts{justify-content:flex-end}}
 
-/* Table */
-.tbl{border-radius:var(--r-lg);background:var(--inset);box-shadow:var(--clay-in);padding:6px 14px;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:11px 8px;text-align:left}
-th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-tr+tr td{border-top:1px solid var(--line)}
-
-/* Mesh */
-.mesh{display:grid;gap:6px}
-.mc{padding:11px 4px;border-radius:11px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;cursor:pointer;color:#111827;box-shadow:var(--clay-sm);transition:.14s}
-.mc:hover{transform:translateY(-1px) scale(1.03)}
-.legend{height:10px;border-radius:999px;background:linear-gradient(90deg,#60a5fa,#34d399,#fbbf24,#fb7185);box-shadow:var(--clay-in)}
+/* Console */
+.term{height:360px;overflow-y:auto;padding:12px 14px;border-radius:14px;background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line);font:12.5px/1.55 var(--mono);color:var(--ink);word-break:break-word}
+.term-l{padding:1px 0}.term-tx{color:var(--pri);font-weight:500}.term-err{color:var(--bad);font-weight:500}.term-ok{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 
 /* Toast */
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);padding:10px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--clay);font-weight:500;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:99;max-width:340px}
+.toast{padding:10px 14px;border-radius:var(--r-ctrl);background:var(--card-hi);color:var(--ink);font-size:13px;font-weight:500;box-shadow:var(--sh-card);border:1px solid var(--line);border-left:4px solid var(--pri);animation:fadeIn .18s var(--ease)}
+.toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}
 
-@media(max-width:780px){
-  body{flex-direction:column-reverse}
-  .side{width:100%;flex-direction:row;padding:8px 10px;overflow-x:auto}
-  .logo,.sp{display:none}
-  .nav-btn{flex:none;width:56px;height:50px}
-  .wrap{height:auto;flex:1;min-height:0}
-  .top{padding:12px 16px 6px}
-  .content{padding:8px 14px 22px}
-  .temp-inputs{grid-template-columns:1fr}
-  .stats-4{grid-template-columns:repeat(2,1fr)}
-}
+/* Divider */
+.sep{height:1px;background:var(--line);margin:14px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 </style>
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l2-7 4 14 3-10 2 3h6"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
-  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10l3 2-3 2M13 15h4"/></symbol>
-  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5.5 12.5a10 10 0 0113 0M9 16a5 5 0 016 0"/><circle cx="12" cy="19" r="1"/></symbol>
-  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 00-4 0v9.8a4 4 0 104 0z"/></symbol>
-  <symbol id="i-move" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
-  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v9"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
-</svg>
-
-<aside class="side" id="nav">
-  <div class="logo">TB</div>
-  <button class="nav-btn active" data-tab="dash"><svg class="i"><use href="#i-home"/></svg>Home</button>
-  <button class="nav-btn" data-tab="mesh"><svg class="i"><use href="#i-grid"/></svg>Mesh</button>
-  <button class="nav-btn" data-tab="tune"><svg class="i"><use href="#i-wave"/></svg>Tune</button>
-  <button class="nav-btn" data-tab="files"><svg class="i"><use href="#i-folder"/></svg>Files</button>
-  <button class="nav-btn" data-tab="term"><svg class="i"><use href="#i-term"/></svg>Console</button>
-  <button class="nav-btn" data-tab="sys"><svg class="i"><use href="#i-wifi"/></svg>System</button>
-  <div class="sp"></div>
-  <button class="nav-btn" id="themeBtn" title="Switch Light / Dark"><svg class="i"><use href="#i-moon"/></svg>Theme</button>
-</aside>
-
 <div class="wrap">
-  <header class="top">
-    <div class="title">
-      <h1>MKS TinyBee Studio <span class="ver-pill mono">bugfix-2.1.x</span></h1>
-      <p>200&times;200 High-Speed &middot; Input Shaping &middot; BLTouch</p>
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h14M7 19V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v12"/><path d="M9 11h6l-1.5 3h-3z"/><path d="M12 14v3"/></svg>
+      </div>
+      <div>
+        <h1>MKS TinyBee</h1>
+        <p>Marlin 2.1 · 200×200×200 · Smooth Linear Advance · 4×4 BLTouch</p>
+      </div>
     </div>
-    <div class="chips">
-      <div class="chip"><span class="dot" id="wsDot"></span><span id="wsTxt">Connecting</span></div>
-      <div class="chip mono" id="posPill">X:0.0 Y:0.0 Z:0.0</div>
-      <button class="b warn sm" onclick="sendCmd('M410')"><svg class="i"><use href="#i-stop"/></svg>Quick Stop</button>
-      <button class="b dan sm" onclick="if(confirm('Send M112 Emergency Stop?'))sendCmd('M112')"><svg class="i"><use href="#i-bolt"/></svg>E-STOP</button>
+
+    <div class="hdr-right">
+      <div class="bezel">
+        <span class="conn-pill"><span class="bead" id="wsBead"></span><span id="wsText">Connecting</span></span>
+        <span class="bezel-sep"></span>
+        <span class="coords mono">
+          <span>X <b id="cx">0.0</b></span>
+          <span>Y <b id="cy">0.0</b></span>
+          <span>Z <b id="cz">0.00</b></span>
+        </span>
+      </div>
+      <button class="btn btn-sm" onclick="sendG('M410')" title="Stop motion immediately">Quick Stop</button>
+      <button class="btn btn-sm btn-bad" onclick="eStop()" title="Emergency halt (M112)">E-Stop</button>
+      <button class="btn btn-ic" id="themeBtn" onclick="toggleTheme()" title="Toggle light or dark clay theme" aria-label="Toggle theme">
+        <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </div>
   </header>
 
-  <main class="content">
+  <nav class="nav" role="tablist">
+    <button class="tab active" onclick="goTab('dash',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+      Dashboard
+    </button>
+    <button class="tab" onclick="goTab('ctrl',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      Control
+    </button>
+    <button class="tab" onclick="goTab('mesh',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>
+      Bed Mesh
+    </button>
+    <button class="tab" onclick="goTab('tune',this)">
+      <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
+      Tune
+    </button>
+    <button class="tab" onclick="goTab('files',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Files
+    </button>
+    <button class="tab" onclick="goTab('term',this)">
+      <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      Console
+    </button>
+  </nav>
 
-  <!-- ===== DASHBOARD ===== -->
-  <section class="tab active" id="tab-dash">
-    <div class="card c7">
-      <div class="ch">
-        <h3><span class="ic hot"><svg class="i"><use href="#i-temp"/></svg></span>Temperatures</h3>
-        <div class="row">
-          <button class="b sm" onclick="setTemp(0,0);setTemp(1,0)">Cool All</button>
-          <button class="b sm" onclick="setTemp(0,200);setTemp(1,60)">PLA</button>
-          <button class="b sm" onclick="setTemp(0,235);setTemp(1,80)">PETG</button>
-          <button class="b sm" onclick="setTemp(0,245);setTemp(1,100)">ABS</button>
+  <!-- DASHBOARD -->
+  <section id="sec-dash" class="sec active">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            <h2>Thermal & Cooling</h2>
+          </div>
+          <button class="btn btn-sm" onclick="sendG('M105')">Refresh M105</button>
         </div>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="l">Hotend (40W)</div><div class="v num c-hot" id="t0Val">0.0 / 0&deg;</div></div>
-        <div class="stat"><div class="l">Heated Bed</div><div class="v num c-bed" id="tbVal">0.0 / 0&deg;</div></div>
-        <div class="stat"><div class="l">Cooling Fan</div><div class="v num c-ind" id="fanVal">0%</div></div>
-      </div>
-      <div class="temp-inputs">
-        <div class="input-pill">
-          <label class="grow">Hotend (&deg;C)</label>
-          <input type="number" id="inT0" value="200" min="0" max="285">
-          <button class="b pri sm" onclick="setTemp(0,$('inT0').value)">Set</button>
-        </div>
-        <div class="input-pill">
-          <label class="grow">Bed (&deg;C)</label>
-          <input type="number" id="inTB" value="60" min="0" max="125">
-          <button class="b pri sm" onclick="setTemp(1,$('inTB').value)">Set</button>
-        </div>
-      </div>
-      <canvas id="tempChart" width="760" height="215"></canvas>
-    </div>
 
-    <div class="card c5">
-      <div class="ch">
-        <h3><span class="ic"><svg class="i"><use href="#i-move"/></svg></span>Motion &amp; Homing</h3>
-        <div class="steps" id="stepGrp">
-          <button data-s="0.1">0.1</button><button data-s="1">1</button><button class="sel" data-s="10">10</button><button data-s="50">50</button>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-k"><span>Hotend</span><span class="tag hot" id="t0tag">Idle</span></div>
+            <div class="stat-v mono" id="t0cur">-- °C</div>
+            <div class="stat-s mono">Target <span id="t0tgt">0</span> °C</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k"><span>Heated bed</span><span class="tag bed" id="b0tag">Idle</span></div>
+            <div class="stat-v mono" id="b0cur">-- °C</div>
+            <div class="stat-s mono">Target <span id="b0tgt">0</span> °C</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k"><span>Part fan</span><span class="tag ok" id="fantag">0%</span></div>
+            <div class="stat-v mono" id="fanVal">0%</div>
+            <div class="stat-s mono" id="fanPwm">PWM 0</div>
+          </div>
         </div>
-      </div>
-      <div class="jog-area">
-        <div class="pad">
-          <button class="b" onclick="sendCmd('G28 X')" title="Home X">HX</button>
-          <button class="b" onclick="jog('Y',1)">Y+</button>
-          <button class="b" onclick="sendCmd('G28 Y')" title="Home Y">HY</button>
-          <button class="b" onclick="jog('X',-1)">X&minus;</button>
-          <button class="b pri" onclick="sendCmd('G28')" title="Home All">HOME</button>
-          <button class="b" onclick="jog('X',1)">X+</button>
-          <button class="b" onclick="sendCmd('G28 Z')" title="Home Z">HZ</button>
-          <button class="b" onclick="jog('Y',-1)">Y&minus;</button>
-          <button class="b warn" onclick="sendCmd('M84')" title="Disable Steppers">M84</button>
-        </div>
-        <div class="zcol">
-          <button class="b" onclick="jog('Z',1)">Z+</button>
-          <button class="b sm" onclick="sendCmd('M114')">M114</button>
-          <button class="b" onclick="jog('Z',-1)">Z&minus;</button>
-        </div>
-      </div>
-      <div class="sep"></div>
-      <div class="ch"><span class="sub">Extruder</span><span class="sub mono" id="zOffLbl">Z-Offset: --</span></div>
-      <div class="row">
-        <div class="input-pill"><input type="number" id="inE" value="10" min="1" max="100" style="width:52px"><span class="sub">mm</span></div>
-        <button class="b sm" onclick="extrude(1)">Extrude</button>
-        <button class="b sm" onclick="extrude(-1)">Retract</button>
-        <button class="b sm" onclick="sendCmd('M701')">Load</button>
-        <button class="b sm" onclick="sendCmd('M702')">Unload</button>
-      </div>
-      <div class="row">
-        <span class="sub">Babystep Z:</span>
-        <button class="b sm" onclick="babystep(-0.05)">&minus;0.05</button>
-        <button class="b sm" onclick="babystep(-0.01)">&minus;0.01</button>
-        <button class="b sm" onclick="babystep(0.01)">+0.01</button>
-        <button class="b sm" onclick="babystep(0.05)">+0.05</button>
-        <button class="b ok sm" onclick="sendCmd('M500')">Save</button>
-      </div>
-    </div>
 
-    <div class="card c12">
-      <div class="ch">
-        <h3><span class="ic"><svg class="i"><use href="#i-move"/></svg></span>Live Bed Center &amp; BLTouch Offset Calibrator (No Flash Needed)</h3>
-        <div class="row">
-          <button class="b sm" onclick="sendCmd('G0 X100 Y100 F6000\nM114')">Go Nozzle Center (100,100)</button>
-          <button class="b sm" onclick="goProbeCenter()">Go BLTouch Center</button>
-          <button class="b sm" onclick="sendCmd('M206\nM851\nM114')">Read Live</button>
+        <div class="btn-row" style="margin-bottom:12px">
+          <button class="btn btn-sm" onclick="preheat(0,0)">Cooldown</button>
+          <button class="btn btn-sm" onclick="preheat(205,60)">PLA 205/60</button>
+          <button class="btn btn-sm" onclick="preheat(235,75)">PETG 235/75</button>
+          <button class="btn btn-sm" onclick="preheat(245,95)">ABS 245/95</button>
         </div>
-      </div>
-      <div class="row" style="gap:10px;flex-wrap:wrap">
-        <button class="b pri" onclick="setNozzleAsCenter()">1. Set Current Nozzle Pos = Bed Center (100,100)</button>
-        <button class="b ok" onclick="setProbeAsCenter()">2. Set Current BLTouch Pos = Bed Center</button>
-      </div>
-      <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:4px">
-        <div class="input-pill"><label>M206 X</label><input type="number" step="0.5" id="calHx" value="-10.00" style="width:68px"></div>
-        <div class="input-pill"><label>M206 Y</label><input type="number" step="0.5" id="calHy" value="-20.00" style="width:68px"></div>
-        <button class="b pri sm" onclick="saveM206()">Save Home Offset (M206)</button>
-        <div class="input-pill"><label>M851 X</label><input type="number" step="0.5" id="calPx" value="-25.00" style="width:68px"></div>
-        <div class="input-pill"><label>M851 Y</label><input type="number" step="0.5" id="calPy" value="23.00" style="width:68px"></div>
-        <div class="input-pill"><label>M851 Z</label><input type="number" step="0.01" id="calPz" value="-3.20" style="width:68px"></div>
-        <button class="b ok sm" onclick="saveM851()">Save Probe Offset (M851)</button>
-      </div>
-    </div>
 
-    <div class="card c6">
-      <div class="ch">
-        <h3><span class="ic ok"><svg class="i"><use href="#i-play"/></svg></span>Print Status &amp; Overrides</h3>
-        <span class="chip mono" id="sdState">Idle</span>
-      </div>
-      <div class="bar"><div id="progFill"></div></div>
-      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
-        <div class="row" style="gap:10px;align-items:baseline">
-          <span class="mono num" style="font-weight:600;font-size:18px" id="progTxt">0%</span>
-          <span class="sub mono" id="etaTxt" style="font-size:12px">Elapsed -- · Left --</span>
+        <div class="form-row" style="margin-bottom:8px">
+          <span style="min-width:68px;font-size:12px;color:var(--ink2)">Hotend °C</span>
+          <input class="inp inp-sm" id="inHot" type="number" min="0" max="270" value="205">
+          <button class="btn btn-sm btn-pri" onclick="setTemp('hot')">Set</button>
+          <button class="btn btn-sm" onclick="sendG('M104 S0')">Off</button>
         </div>
-        <div class="row">
-          <button class="b ok sm" onclick="sendCmd('M24')">Resume</button>
-          <button class="b warn sm" onclick="sendCmd('M25')">Pause</button>
-          <button class="b dan sm" onclick="if(confirm('Abort active SD print?'))sendCmd('M524')">Abort</button>
-          <button class="b pri sm" onclick="if(confirm('Resume interrupted print from Power-Loss Recovery (M1000)?'))sendCmd('M1000')">Resume PLR</button>
-          <button class="b sm" onclick="if(confirm('Clear saved Power-Loss Recovery file (M1000 C)?'))sendCmd('M1000 C')">Clear PLR</button>
+        <div class="form-row">
+          <span style="min-width:68px;font-size:12px;color:var(--ink2)">Bed °C</span>
+          <input class="inp inp-sm" id="inBed" type="number" min="0" max="115" value="60">
+          <button class="btn btn-sm btn-pri" onclick="setTemp('bed')">Set</button>
+          <button class="btn btn-sm" onclick="sendG('M140 S0')">Off</button>
         </div>
-      </div>
-      <div class="srow"><label>Speed %</label><input type="range" id="slSpd" min="10" max="300" value="100" oninput="$('vSpd').textContent=this.value+'%'" onchange="sendCmd('M220 S'+this.value)"><span class="mono" id="vSpd">100%</span></div>
-      <div class="srow"><label>Flow %</label><input type="range" id="slFlow" min="50" max="150" value="100" oninput="$('vFlow').textContent=this.value+'%'" onchange="sendCmd('M221 S'+this.value)"><span class="mono" id="vFlow">100%</span></div>
-      <div class="srow"><label>Part Fan</label><input type="range" id="slFan" min="0" max="255" value="0" oninput="$('vFan').textContent=Math.round(this.value/2.55)+'%'" onchange="sendCmd('M106 S'+this.value);$('fanVal').textContent=Math.round(this.value/2.55)+'%'"><span class="mono" id="vFan">0%</span></div>
-    </div>
 
-    <div class="card c6">
-      <div class="ch">
-        <h3><span class="ic bed"><svg class="i"><use href="#i-sun"/></svg></span>Diagnostics &amp; LCD Light</h3>
-        <div class="row">
-          <button class="b sm" onclick="sendCmd('M119')">Endstops</button>
-          <button class="b sm" onclick="sendCmd('M503')">EEPROM</button>
-          <button class="b sm" onclick="sendCmd('M115')">Info</button>
+        <div class="chart-well">
+          <canvas id="tempChart"></canvas>
+          <div class="legend">
+            <span><span class="lg-dot" style="background:var(--pri)"></span>Hotend</span>
+            <span><span class="lg-dot" style="background:var(--bed-c)"></span>Bed</span>
+            <span class="sub" style="margin-left:auto">Dashed = target</span>
+          </div>
         </div>
       </div>
-      <div class="row">
-        <span class="sub">LCD RGB (M150):</span>
-        <button class="b sm" onclick="sendCmd('M150 R255 U255 B255')">White</button>
-        <button class="b sm" onclick="sendCmd('M150 R0 U180 B255')">Cyan</button>
-        <button class="b sm" onclick="sendCmd('M150 R255 U80 B0')">Amber</button>
-        <button class="b sm" onclick="sendCmd('M150 R0 U255 B80')">Green</button>
-        <button class="b sm" onclick="sendCmd('M150 R0 U0 B0')">Off</button>
-      </div>
-      <div class="term" id="diagBox" style="height:145px"></div>
-    </div>
-  </section>
 
-  <!-- ===== MESH ===== -->
-  <section class="tab" id="tab-mesh">
-    <div class="card c7">
-      <div class="ch">
-        <h3><span class="ic"><svg class="i"><use href="#i-cube"/></svg></span>3D Bed Mesh Viewer (200&times;200)</h3>
-        <div class="row">
-          <button class="b pri sm" onclick="sendCmd('M420 V')">Load Mesh (M420 V)</button>
-          <button class="b ok sm" onclick="runSafeG29()">Run G29 ABL</button>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <h2>Print Status & Overrides</h2>
+          </div>
+          <span class="tag" id="jobTag">Idle</span>
         </div>
-      </div>
-      <canvas id="mesh3d" width="760" height="360"></canvas>
-      <div class="legend"></div>
-      <div class="stats-4">
-        <div class="stat"><div class="l">Min Z</div><div class="v mono c-bed" id="mMin">--</div></div>
-        <div class="stat"><div class="l">Max Z</div><div class="v mono c-hot" id="mMax">--</div></div>
-        <div class="stat"><div class="l">Variance</div><div class="v mono c-ind" id="mRng">--</div></div>
-        <div class="stat"><div class="l">Mean Z</div><div class="v mono c-ok" id="mAvg">--</div></div>
-      </div>
-      <div class="row">
-        <button class="b sm" onclick="sendCmd('M420 S1')">Enable Leveling</button>
-        <button class="b sm" onclick="sendCmd('M420 S0')">Disable Leveling</button>
-        <button class="b ok sm" onclick="sendCmd('M500')">Save Mesh (M500)</button>
-        <button class="b sm" onclick="sendCmd('G35')">Assisted Tramming (G35)</button>
-      </div>
-    </div>
 
-    <div class="card c5">
-      <div class="ch"><h3><span class="ic ok"><svg class="i"><use href="#i-grid"/></svg></span>Mesh Matrix</h3><span class="sub">Click cell to edit (M421)</span></div>
-      <div id="meshGrid" class="mesh"><div class="sub">No mesh loaded yet. Click &ldquo;Load Mesh&rdquo; or run G29.</div></div>
-      <div class="sep"></div>
-      <div class="ch"><h3><span class="ic hot"><svg class="i"><use href="#i-gear"/></svg></span>BLTouch Controls</h3></div>
-      <div class="row">
-        <button class="b sm" onclick="sendCmd('M401')">Deploy</button>
-        <button class="b sm" onclick="sendCmd('M402')">Stow</button>
-        <button class="b sm" onclick="sendCmd('M280 P0 S120')">Self-Test</button>
-        <button class="b warn sm" onclick="sendCmd('M280 P0 S160')">Reset Alarm</button>
-        <button class="b pri sm" onclick="if(confirm('Run M48 repeatability test? Keep bed clear.'))sendCmd('G28\nM48 P10 X110 Y110 V2')">M48 Test</button>
-      </div>
-      <div class="row">
-        <label>Z-Offset</label>
-        <input type="number" id="inZOff" step="0.01" value="-1.91" style="width:94px">
-        <button class="b pri sm" onclick="sendCmd('M851 Z'+$('inZOff').value)">Set</button>
-        <button class="b sm" onclick="sendCmd('M851')">Read</button>
-        <button class="b ok sm" onclick="sendCmd('M500')">Save</button>
+        <div id="jobTitle" style="font-weight:600;font-size:14px;margin-bottom:8px">No active SD print</div>
+        <div class="prog"><div class="prog-fill" id="jobFill"></div></div>
+        <div class="meta-row mono">
+          <span id="jobPct">0%</span>
+          <span id="jobTime">Elapsed -- · Left --</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn btn-ok" onclick="sendG('M24')">Resume</button>
+          <button class="btn" onclick="sendG('M25')">Pause</button>
+          <button class="btn btn-bad-soft" onclick="abortPrint()">Abort Print</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="sendG('M1000')">Resume PLR</button>
+          <button class="btn btn-sm" onclick="sendG('M1000 C')">Clear PLR</button>
+          <button class="btn btn-sm" onclick="sendG('M27;M31;M73')">Sync Status</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="ovr">
+          <div class="ovr-row">
+            <span>Speed</span>
+            <input type="range" min="25" max="200" value="100" id="slSpd" oninput="onSl('Spd',this.value,'M220 S')">
+            <input class="inp inp-sm" style="width:54px" id="inSpd" value="100">
+            <span class="sub">%</span>
+          </div>
+          <div class="ovr-row">
+            <span>Flow</span>
+            <input type="range" min="50" max="150" value="100" id="slFlw" oninput="onSl('Flw',this.value,'M221 S')">
+            <input class="inp inp-sm" style="width:54px" id="inFlw" value="100">
+            <span class="sub">%</span>
+          </div>
+          <div class="ovr-row">
+            <span>Fan</span>
+            <input type="range" min="0" max="100" value="0" id="slFan" oninput="onFanSl(this.value)">
+            <input class="inp inp-sm" style="width:54px" id="inFan" value="0">
+            <span class="sub">%</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== TUNE ===== -->
-  <section class="tab" id="tab-tune">
-    <div class="card c6">
-      <div class="ch">
-        <h3><span class="ic"><svg class="i"><use href="#i-wave"/></svg></span>Input Shaping (M593)</h3>
-        <button class="b sm" onclick="sendCmd('M593')">Read Current</button>
-      </div>
-      <div class="row"><label style="width:60px">X Freq</label><input type="number" id="shFx" step="0.5" value="40" style="width:88px"><label>&zeta;</label><input type="number" id="shDx" step="0.01" value="0.15" style="width:80px"><button class="b pri sm" onclick="sendCmd('M593 X F'+$('shFx').value+' D'+$('shDx').value)">Apply X</button></div>
-      <div class="row"><label style="width:60px">Y Freq</label><input type="number" id="shFy" step="0.5" value="40" style="width:88px"><label>&zeta;</label><input type="number" id="shDy" step="0.01" value="0.15" style="width:80px"><button class="b pri sm" onclick="sendCmd('M593 Y F'+$('shFy').value+' D'+$('shDy').value)">Apply Y</button></div>
-      <div class="row">
-        <button class="b ok sm" onclick="sendCmd('M500')">Save EEPROM</button>
-        <button class="b warn sm" onclick="sendCmd('M593 X F0\nM593 Y F0')">Disable Shaping</button>
-      </div>
-      <div class="sep"></div>
-      <div class="ch"><h3><span class="ic bed"><svg class="i"><use href="#i-bolt"/></svg></span>IMU Resonance Sweep (M495)</h3></div>
-      <p class="sub">Mount external ESP32/Arduino + IMU on Hotend (X) or Bed (Y), Home, then run 5&ndash;100 Hz sweep.</p>
-      <div class="row">
-        <button class="b pri sm" onclick="if(confirm('Start X-Axis Resonance Sweep?'))sendCmd('M495 X F5 T100 S')">Sweep X</button>
-        <button class="b pri sm" onclick="if(confirm('Start Y-Axis Resonance Sweep?'))sendCmd('M495 Y F5 T100 S')">Sweep Y</button>
-        <button class="b dan sm" onclick="sendCmd('M496')">Abort (M496)</button>
-      </div>
-      <div class="row">
-        <label>Peak time (s)</label><input type="number" id="rtSec" step="0.1" value="30" style="width:86px">
-        <button class="b sm" onclick="calcRT()">Calc Hz</button>
-        <span class="mono c-ind" style="font-weight:600" id="rtHz">-- Hz</span>
-      </div>
-    </div>
+  <!-- CONTROL -->
+  <section id="sec-ctrl" class="sec">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+            <h2>Motion & Homing</h2>
+          </div>
+          <div class="seg" id="stepSeg">
+            <button onclick="setStep(0.1,this)">0.1</button>
+            <button onclick="setStep(1,this)">1</button>
+            <button class="active" onclick="setStep(10,this)">10</button>
+            <button onclick="setStep(50,this)">50</button>
+          </div>
+        </div>
 
-    <div class="card c6">
-      <div class="ch">
-        <h3><span class="ic hot"><svg class="i"><use href="#i-gear"/></svg></span>High-Speed &amp; PID Tuning</h3>
-        <button class="b sm" onclick="sendCmd('M503')">Load M503</button>
-      </div>
-      <div class="row"><label style="width:140px">Max Feed XY (mm/s)</label><input type="number" id="frX" value="1000" style="width:92px"><button class="b pri sm" onclick="sendCmd('M203 X'+$('frX').value+' Y'+$('frX').value)">Set M203</button></div>
-      <div class="row"><label style="width:140px">Max Accel XY</label><input type="number" id="acMax" value="10000" style="width:92px"><button class="b pri sm" onclick="sendCmd('M201 X'+$('acMax').value+' Y'+$('acMax').value)">Set M201</button></div>
-      <div class="row"><label style="width:140px">Print / Travel Accel</label><input type="number" id="acP" value="5000" style="width:80px"><input type="number" id="acT" value="8000" style="width:80px"><button class="b pri sm" onclick="sendCmd('M204 P'+$('acP').value+' T'+$('acT').value)">Set M204</button></div>
-      <div class="row"><label style="width:140px">Junction Dev (mm)</label><input type="number" id="jdVal" step="0.005" value="0.020" style="width:92px"><button class="b pri sm" onclick="sendCmd('M205 J'+$('jdVal').value)">Set M205</button></div>
-      <div class="row">
-        <button class="b ok sm" onclick="sendCmd('M500')">Save All (M500)</button>
-        <button class="b warn sm" onclick="if(confirm('Restore defaults (M502) and save (M500)?'))sendCmd('M502\nM500')">Reset Defaults</button>
-      </div>
-      <div class="sep"></div>
-      <div class="ch"><span class="sub">PID Autotune (40W Hotend &amp; Bed)</span></div>
-      <div class="row">
-        <input type="number" id="pidT0" value="210" style="width:78px"><button class="b sm" onclick="if(confirm('Run hotend PID autotune?'))sendCmd('M303 E0 S'+$('pidT0').value+' C8 U1')">Tune Hotend</button>
-        <input type="number" id="pidTB" value="60" style="width:78px"><button class="b sm" onclick="if(confirm('Run bed PID autotune?'))sendCmd('M303 E-1 S'+$('pidTB').value+' C8 U1')">Tune Bed</button>
-      </div>
-    </div>
-  </section>
+        <div class="jog-layout">
+          <div class="pad">
+            <span></span>
+            <button class="btn" onclick="jog('Y',1)">Y+</button>
+            <span></span>
+            <button class="btn" onclick="jog('X',-1)">X-</button>
+            <button class="btn btn-pri" onclick="sendG('G28 X Y')" title="Home X and Y">XY</button>
+            <button class="btn" onclick="jog('X',1)">X+</button>
+            <span></span>
+            <button class="btn" onclick="jog('Y',-1)">Y-</button>
+            <span></span>
+          </div>
 
-  <!-- ===== FILES ===== -->
-  <section class="tab" id="tab-files">
-    <div class="card c12">
-      <div class="ch">
-        <h3><span class="ic ok"><svg class="i"><use href="#i-folder"/></svg></span>SD Card Files <span class="ver-pill mono" id="sdPathLbl">/</span></h3>
-        <div class="row">
-          <button class="b sm" onclick="loadSD('/')">Root</button>
-          <button class="b pri sm" onclick="loadSD(curPath)">Refresh</button>
-          <input type="file" id="sdUpFile" accept=".gcode,.gco,.g" style="display:none" onchange="uploadSD()">
-          <button class="b ok sm" onclick="$('sdUpFile').click()"><svg class="i"><use href="#i-up"/></svg>Upload G-code</button>
+          <div>
+            <div class="z-col" style="margin-bottom:10px">
+              <button class="btn" onclick="jog('Z',1)">Z+</button>
+              <button class="btn" onclick="jog('Z',-1)">Z-</button>
+              <button class="btn" onclick="sendG('M114')">M114</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="sendG('G28 X')">Home X</button>
+              <button class="btn btn-sm" onclick="sendG('G28 Y')">Home Y</button>
+              <button class="btn btn-sm" onclick="sendG('G28 Z')">Home Z</button>
+              <button class="btn btn-sm btn-pri" onclick="sendG('G28')">Home All</button>
+              <button class="btn btn-sm btn-bad-soft" onclick="sendG('M84')">Motors Off</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="sdProgWrap" style="display:none"><div class="bar"><div id="sdUpProg"></div></div><div class="sub mono" id="sdUpTxt" style="margin-top:8px">Uploading...</div></div>
-      <div class="tbl"><table>
-        <thead><tr><th>Name</th><th>Size</th><th>Actions</th></tr></thead>
-        <tbody id="sdList"><tr><td colspan="3" class="sub">Click Refresh to list SD card files.</td></tr></tbody>
-      </table></div>
-    </div>
-  </section>
 
-  <!-- ===== CONSOLE ===== -->
-  <section class="tab" id="tab-term">
-    <div class="card c12">
-      <div class="ch">
-        <h3><span class="ic"><svg class="i"><use href="#i-term"/></svg></span>G-code Terminal</h3>
-        <div class="row">
-          <label class="row"><input type="checkbox" id="chkHideT" checked>Hide T: spam</label>
-          <button class="b sm" onclick="$('termBox').innerHTML=''">Clear</button>
-          <button class="b sm" onclick="sendCmd('M503')">M503</button>
-          <button class="b sm" onclick="sendCmd('M119')">M119</button>
-          <button class="b sm" onclick="sendCmd('M420 V')">M420 V</button>
-          <button class="b sm" onclick="sendCmd('[ESP800]')">[ESP800]</button>
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+            <h2>Extruder & Live Z</h2>
+          </div>
+          <span class="sub">Cold extrusion blocked below 170 °C</span>
+        </div>
+
+        <div class="form-row" style="margin-bottom:12px">
+          <label class="fld">Length (mm)<input class="inp inp-sm" id="eLen" type="number" value="10" min="1" max="150"></label>
+          <label class="fld">Speed (mm/min)<input class="inp inp-sm" id="eSpd" type="number" value="180" min="30" max="600"></label>
+        </div>
+        <div class="btn-row" style="margin-bottom:12px">
+          <button class="btn btn-pri" onclick="extrude(1)">Extrude</button>
+          <button class="btn" onclick="extrude(-1)">Retract</button>
+          <button class="btn btn-sm" onclick="sendG('M701')">Load M701</button>
+          <button class="btn btn-sm" onclick="sendG('M702')">Unload M702</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="card-h" style="margin-bottom:8px">
+          <span style="font-weight:600;font-size:13px">Babystep Z (M290)</span>
+          <span class="mono" style="font-size:12px;color:var(--pri)">Cumulative <span id="bsTot">0.00</span> mm</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="baby(-0.05)">-0.05</button>
+          <button class="btn btn-sm" onclick="baby(-0.01)">-0.01</button>
+          <button class="btn btn-sm" onclick="baby(0.01)">+0.01</button>
+          <button class="btn btn-sm" onclick="baby(0.05)">+0.05</button>
+          <button class="btn btn-sm btn-ok" onclick="sendG('M500')">Save M500</button>
         </div>
       </div>
-      <div class="term" id="termBox" style="height:420px"></div>
-      <div class="row">
-        <input type="text" id="cmdIn" class="grow mono" placeholder="Enter G-code (e.g. G28, M503, M593) or [ESP...] command..." onkeydown="cmdKey(event)">
-        <button class="b pri" onclick="submitCmd()">Send</button>
+    </div>
+  </section>
+
+  <!-- BED MESH -->
+  <section id="sec-mesh" class="sec">
+    <div class="grid g2">
+      <div class="card span2">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>
+            <h2>3D Bed Mesh Surface</h2>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="sendG('M420 V')">Refresh M420 V</button>
+            <button class="btn btn-sm btn-pri" onclick="probeG29()">Run 4×4 Probe</button>
+            <button class="btn btn-sm btn-ok" onclick="sendG('M500')">Save M500</button>
+          </div>
+        </div>
+        <div class="mesh-well">
+          <canvas id="meshCanvas"></canvas>
+          <div class="mesh-bar">
+            <span class="mono" id="meshStats">No mesh loaded yet — run M420 V</span>
+            <span>Low <span class="ramp"></span> High · Drag to orbit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4"/></svg>
+            <h2>BLTouch & Leveling</h2>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn btn-sm" onclick="sendG('M280 P0 S10')">Deploy Pin</button>
+          <button class="btn btn-sm" onclick="sendG('M280 P0 S90')">Stow Pin</button>
+          <button class="btn btn-sm" onclick="sendG('M280 P0 S120')">Self-Test</button>
+          <button class="btn btn-sm" onclick="sendG('M280 P0 S160')">Reset Alarm</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-ok" onclick="sendG('M420 S1')">Enable M420 S1</button>
+          <button class="btn btn-sm" onclick="sendG('M420 S0')">Disable M420 S0</button>
+          <button class="btn btn-sm" onclick="sendG('G28 Z')">Home Z</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M4 20h16M4 14h10M4 8h6"/></svg>
+            <h2>Probe & Home Offsets</h2>
+          </div>
+          <button class="btn btn-sm" onclick="sendG('M503')">Read M503</button>
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <span style="min-width:96px;font-size:12px;color:var(--ink2)">Home M206</span>
+          <label class="fld">X<input class="inp inp-sm" id="hox" value="0.00"></label>
+          <label class="fld">Y<input class="inp inp-sm" id="hoy" value="0.00"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="applyHomeOfs()">Apply</button>
+        </div>
+        <div class="form-row">
+          <span style="min-width:96px;font-size:12px;color:var(--ink2)">Probe M851</span>
+          <label class="fld">X<input class="inp inp-sm" id="pox" value="-24.00"></label>
+          <label class="fld">Y<input class="inp inp-sm" id="poy" value="-34.00"></label>
+          <label class="fld">Z<input class="inp inp-sm" id="poz" value="-0.96"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="applyProbeOfs()">Apply</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== SYSTEM ===== -->
-  <section class="tab" id="tab-sys">
-    <div class="card c6">
-      <div class="ch">
-        <h3><span class="ic bed"><svg class="i"><use href="#i-wifi"/></svg></span>ESP3D System Info</h3>
-        <button class="b pri sm" onclick="loadSysInfo()">Refresh</button>
+  <!-- TUNE -->
+  <section id="sec-tune" class="sec">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M3 17c4-8 6-8 9 0s5 8 9 0"/></svg>
+            <h2>Smooth Linear Advance & PLR</h2>
+          </div>
+          <button class="btn btn-sm" onclick="sendG('M900;M413')">Read M900 / M413</button>
+        </div>
+        <div class="form-row" style="margin-bottom:12px">
+          <label class="fld">Linear Advance K (M900)<input class="inp inp-sm" id="laK" value="0.05" step="0.005"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="applyLA()">Apply K</button>
+          <button class="btn btn-sm btn-ok" style="align-self:flex-end" onclick="sendG('M500')">Save M500</button>
+        </div>
+        <div class="sep"></div>
+        <div style="font-size:12px;color:var(--ink2);font-weight:500;margin-bottom:8px">Power-Loss Recovery (M413)</div>
+        <div class="btn-row">
+          <button class="btn btn-sm btn-ok" onclick="sendG('M413 S1')">Enable M413 S1</button>
+          <button class="btn btn-sm" onclick="sendG('M413 S0')">Disable M413 S0</button>
+          <button class="btn btn-sm" onclick="sendG('M1000')">Resume Print</button>
+          <button class="btn btn-sm btn-bad-soft" onclick="sendG('M1000 C')">Clear State</button>
+        </div>
       </div>
-      <div class="term" id="sysBox" style="height:240px">Click Refresh to query ESP3D info.</div>
-      <div class="row">
-        <button class="b sm" onclick="sendCmd('[ESP111]')">Get IP</button>
-        <button class="b warn sm" onclick="if(confirm('Restart ESP32?'))sendCmd('[ESP444]RESTART')">Restart Board</button>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>
+            <h2>Motion Limits</h2>
+          </div>
+          <button class="btn btn-sm btn-ok" onclick="sendG('M500')">Save M500</button>
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <span style="min-width:86px;font-size:12px;color:var(--ink2)">Accel M204</span>
+          <label class="fld">Print<input class="inp inp-sm" id="m204p" value="800"></label>
+          <label class="fld">Retract<input class="inp inp-sm" id="m204r" value="1000"></label>
+          <label class="fld">Travel<input class="inp inp-sm" id="m204t" value="1200"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="sendG('M204 P'+g('m204p')+' R'+g('m204r')+' T'+g('m204t'))">Set</button>
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <span style="min-width:86px;font-size:12px;color:var(--ink2)">Max M201</span>
+          <label class="fld">X<input class="inp inp-sm" id="m201x" value="800"></label>
+          <label class="fld">Y<input class="inp inp-sm" id="m201y" value="800"></label>
+          <label class="fld">Z<input class="inp inp-sm" id="m201z" value="100"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="sendG('M201 X'+g('m201x')+' Y'+g('m201y')+' Z'+g('m201z'))">Set</button>
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <span style="min-width:86px;font-size:12px;color:var(--ink2)">Feed M203</span>
+          <label class="fld">X<input class="inp inp-sm" id="m203x" value="300"></label>
+          <label class="fld">Y<input class="inp inp-sm" id="m203y" value="300"></label>
+          <label class="fld">Z<input class="inp inp-sm" id="m203z" value="5"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="sendG('M203 X'+g('m203x')+' Y'+g('m203y')+' Z'+g('m203z'))">Set</button>
+        </div>
+        <div class="form-row">
+          <span style="min-width:86px;font-size:12px;color:var(--ink2)">Jerk M205</span>
+          <label class="fld">X<input class="inp inp-sm" id="m205x" value="8"></label>
+          <label class="fld">Y<input class="inp inp-sm" id="m205y" value="8"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="sendG('M205 X'+g('m205x')+' Y'+g('m205y'))">Set</button>
+        </div>
       </div>
-    </div>
-    <div class="card c6">
-      <div class="ch"><h3><span class="ic hot"><svg class="i"><use href="#i-up"/></svg></span>WebUI (SPIFFS) &amp; OTA Update</h3></div>
-      <label>Upload WebUI (index.html.gz) to SPIFFS</label>
-      <div class="row"><input type="file" id="spiffsFile" accept=".gz,.html,.js,.css" class="grow"><button class="b pri sm" onclick="uploadSpiffs()">Upload WebUI</button></div>
-      <div class="row"><button class="b sm" onclick="loadSpiffs()">List SPIFFS</button></div>
-      <div id="spiffsList" class="sub mono"></div>
-      <div class="sep"></div>
-      <label>OTA Firmware Update (firmware.bin)</label>
-      <div class="row"><input type="file" id="otaFile" accept=".bin" class="grow"><button class="b warn sm" onclick="uploadOTA()">Flash OTA</button></div>
-      <div class="bar"><div id="otaProg"></div></div>
-      <div class="sub mono" id="otaTxt">Idle</div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+            <h2>PID Tuning</h2>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:10px">
+          <span style="min-width:74px;font-size:12px;color:var(--ink2)">Hotend</span>
+          <label class="fld">P<input class="inp inp-sm" id="hp" value="28.50"></label>
+          <label class="fld">I<input class="inp inp-sm" id="hi" value="2.40"></label>
+          <label class="fld">D<input class="inp inp-sm" id="hd" value="85.00"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="sendG('M301 P'+g('hp')+' I'+g('hi')+' D'+g('hd'))">Set</button>
+          <button class="btn btn-sm" style="align-self:flex-end" onclick="sendG('M303 E0 S205 C5 U1')">Auto 205°C</button>
+        </div>
+        <div class="form-row">
+          <span style="min-width:74px;font-size:12px;color:var(--ink2)">Bed</span>
+          <label class="fld">P<input class="inp inp-sm" id="bp" value="30.64"></label>
+          <label class="fld">I<input class="inp inp-sm" id="bi" value="2.77"></label>
+          <label class="fld">D<input class="inp inp-sm" id="bd" value="225.95"></label>
+          <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="sendG('M304 P'+g('bp')+' I'+g('bi')+' D'+g('bd'))">Set</button>
+          <button class="btn btn-sm" style="align-self:flex-end" onclick="sendG('M303 E-1 S60 C5 U1')">Auto 60°C</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+            <h2>Diagnostics & Display</h2>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:12px">
+          <button class="btn btn-sm" onclick="sendG('M119')">Endstops M119</button>
+          <button class="btn btn-sm" onclick="sendG('M503')">EEPROM M503</button>
+          <button class="btn btn-sm" onclick="sendG('M115')">Firmware M115</button>
+          <button class="btn btn-sm" onclick="sendG('M500')">Save M500</button>
+        </div>
+        <div class="form-row">
+          <span style="min-width:74px;font-size:12px;color:var(--ink2)">LCD RGB</span>
+          <input class="inp inp-sm" style="width:58px" id="lr" type="number" min="0" max="255" value="255">
+          <input class="inp inp-sm" style="width:58px" id="lg" type="number" min="0" max="255" value="220">
+          <input class="inp inp-sm" style="width:58px" id="lb" type="number" min="0" max="255" value="180">
+          <button class="btn btn-sm btn-pri" onclick="sendG('M150 R'+g('lr')+' U'+g('lg')+' B'+g('lb'))">Apply</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  </main>
+  <!-- FILES -->
+  <section id="sec-files" class="sec">
+    <div class="grid g2">
+      <div class="card span2">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <h2>SD Card Print Files</h2>
+          </div>
+          <span class="sub mono" id="sdUsage">Checking SD card</span>
+        </div>
+
+        <input type="file" id="sdPick" accept=".gcode,.gco,.g,.gc" class="sr-only" onchange="uploadSD(this.files[0]);this.value=''">
+        <div class="drop" id="sdDrop" onclick="document.getElementById('sdPick').click()">
+          <div class="drop-t">Upload G-code to SD card</div>
+          <div class="drop-s">Drop a .gcode file here or click to browse · Preserves full filename & upload timestamp</div>
+        </div>
+
+        <div class="up-box" id="sdUpBox">
+          <div class="meta-row" style="margin:0 0 6px">
+            <span id="sdUpName" style="font-weight:600;color:var(--ink)">Uploading</span>
+            <span class="mono" id="sdUpStat">0%</span>
+          </div>
+          <div class="prog"><div class="prog-fill" id="sdUpFill"></div></div>
+        </div>
+
+        <div class="file-toolbar">
+          <div class="btn-row">
+            <span class="mono" id="sdPath" style="font-size:12.5px;font-weight:600;padding:4px 8px;background:var(--well);border-radius:var(--r-pill)">/</span>
+            <button class="btn btn-sm" onclick="sdUp()">Up</button>
+            <button class="btn btn-sm" onclick="sdMkdir()">New Folder</button>
+            <button class="btn btn-sm" onclick="loadSD(sdCurPath)">Refresh</button>
+          </div>
+          <div class="btn-row">
+            <input class="inp" id="sdSearch" placeholder="Filter filenames" style="width:180px" oninput="renderSD()">
+            <div class="seg" id="sortSeg">
+              <button class="active" onclick="setSort('newest',this)">Newest</button>
+              <button onclick="setSort('name',this)">Name</button>
+              <button onclick="setSort('size',this)">Size</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="file-list" id="sdList">
+          <div class="sub">Loading SD files</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+            <h2>SPIFFS Web Storage</h2>
+          </div>
+          <div class="btn-row">
+            <input type="file" id="spPick" class="sr-only" onchange="uploadSPIFFS(this.files[0]);this.value=''">
+            <button class="btn btn-sm btn-pri" onclick="document.getElementById('spPick').click()">Upload File</button>
+            <button class="btn btn-sm" onclick="loadSPIFFS()">Refresh</button>
+          </div>
+        </div>
+        <div class="sub mono" id="spUsage" style="margin-bottom:10px">Checking SPIFFS</div>
+        <div class="file-list" style="max-height:240px" id="spList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <h2>Firmware OTA Update</h2>
+          </div>
+        </div>
+        <p class="sub" style="margin:0 0 12px">Flash a compiled Marlin firmware.bin directly over WiFi. Printer reboots automatically after flashing completes.</p>
+        <input type="file" id="fwPick" accept=".bin" class="sr-only" onchange="uploadFW(this.files[0]);this.value=''">
+        <button class="btn btn-pri" onclick="document.getElementById('fwPick').click()">Select firmware.bin</button>
+        <div class="up-box" id="fwBox" style="margin-top:12px">
+          <div class="meta-row" style="margin:0 0 6px"><span id="fwName">Flashing</span><span class="mono" id="fwStat">0%</span></div>
+          <div class="prog"><div class="prog-fill" id="fwFill"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSOLE & SYSTEM -->
+  <section id="sec-term" class="sec">
+    <div class="grid g2">
+      <div class="card span2">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <h2>G-code Console</h2>
+          </div>
+          <div class="btn-row">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer"><input type="checkbox" id="hideT" checked> Hide T: spam</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer"><input type="checkbox" id="autoScr" checked> Auto-scroll</label>
+            <button class="btn btn-sm" onclick="document.getElementById('termOut').innerHTML=''">Clear</button>
+          </div>
+        </div>
+
+        <div class="chips">
+          <button class="btn btn-sm" onclick="sendG('M115')">M115</button>
+          <button class="btn btn-sm" onclick="sendG('M503')">M503</button>
+          <button class="btn btn-sm" onclick="sendG('M119')">M119</button>
+          <button class="btn btn-sm" onclick="sendG('M851')">M851</button>
+          <button class="btn btn-sm" onclick="sendG('M420 V')">M420 V</button>
+          <button class="btn btn-sm" onclick="sendG('M900')">M900</button>
+          <button class="btn btn-sm" onclick="sendG('M413')">M413</button>
+          <button class="btn btn-sm" onclick="sendG('M105')">M105</button>
+        </div>
+
+        <div class="term" id="termOut"></div>
+
+        <div class="form-row" style="margin-top:10px">
+          <input class="inp mono" id="gIn" style="flex:1" placeholder="Enter G-code or [ESP] command (e.g. M503)" onkeydown="termKey(event)">
+          <button class="btn btn-pri" onclick="sendInput()">Send</button>
+        </div>
+      </div>
+
+      <div class="card span2">
+        <div class="card-h">
+          <div class="card-t">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+            <h2>ESP3D System</h2>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="sendG('[ESP420]')">System Info [ESP420]</button>
+            <button class="btn btn-sm btn-bad-soft" onclick="restartBoard()">Restart Board</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toasts" id="toasts"></div>
 
 <script>
-const $ = id => document.getElementById(id);
-let stepSize = 10, curPath = '/', ws = null, hist = [], hIdx = -1;
-let meshData = [], meshCols = 0, meshRows = 0, collectingMesh = false, meshBuf = [];
-const tempHist = { t0: [], t0t: [], tb: [], tbt: [] };
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const HOST = location.hostname || '192.168.0.101';
+const BASE = (location.protocol === 'file:') ? ('http://' + HOST) : '';
+const WS_URL = 'ws://' + HOST + ':81/';
 
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2400);
+const S = {
+  ws: null, reconn: null,
+  hot: { cur: 0, tgt: 0 }, bed: { cur: 0, tgt: 0 }, fan: 0,
+  pos: { x: 0, y: 0, z: 0 },
+  hist: [], histMax: 72,
+  mesh: null, rotX: 0.58, rotZ: -0.62,
+  sdFiles: [], sdSort: 'newest',
+  print: { active: false, paused: false, file: '', pct: 0, elapsed: 0, left: -1, lastElapsed: '', lastLeft: '' },
+  cmdHist: [], cmdIdx: -1, babyTot: 0
+};
+let sdCurPath = '/';
+let slTimers = {};
+const g = id => document.getElementById(id).value.trim();
+
+function toast(msg, type='') {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3200);
 }
 
-(function(){
-  const saved = localStorage.getItem('tb-theme');
-  if (saved) document.documentElement.setAttribute('data-theme', saved);
-  $('themeBtn').onclick = () => {
-    const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', n);
-    localStorage.setItem('tb-theme', n);
-    drawTempChart(); drawMesh3D();
+/* Theme */
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  localStorage.setItem('tb_dark', dark ? '1' : '0');
+  document.getElementById('themeIcon').innerHTML = dark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  drawChart();
+  if (S.mesh) drawMesh();
+}
+function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
+if (localStorage.getItem('tb_dark') === '1') applyTheme(true);
+
+/* Tabs */
+function goTab(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'files') { loadSD(sdCurPath); loadSPIFFS(); }
+  if (id === 'mesh') { if (!S.mesh) sendG('M420 V'); drawMesh(); }
+  if (id === 'dash') drawChart();
+}
+
+/* WebSocket & Parser */
+function setWsState(cls, txt) {
+  document.getElementById('wsBead').className = 'bead ' + cls;
+  document.getElementById('wsText').textContent = txt;
+}
+let wsBuf = '';
+function connectWS() {
+  if (S.ws) { try { S.ws.close(); } catch (e) {} }
+  setWsState('warn', 'Connecting');
+  const ws = new WebSocket(WS_URL);
+  ws.binaryType = 'arraybuffer';
+  S.ws = ws;
+  ws.onopen = () => {
+    wsBuf = '';
+    setWsState('ok', 'Connected · :81');
+    setTimeout(() => { sendG('M105\nM114\nM420 V\nM851\nM900'); }, 350);
   };
-})();
-
-$('nav').addEventListener('click', e => {
-  const b = e.target.closest('button[data-tab]'); if (!b) return;
-  document.querySelectorAll('.nav-btn[data-tab]').forEach(x => x.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); $('tab-' + b.dataset.tab).classList.add('active');
-  if (b.dataset.tab === 'mesh') drawMesh3D();
-  if (b.dataset.tab === 'dash') drawTempChart();
-});
-
-$('stepGrp').addEventListener('click', e => {
-  const b = e.target.closest('button[data-s]'); if (!b) return;
-  stepSize = parseFloat(b.dataset.s);
-  $('stepGrp').querySelectorAll('button').forEach(x => x.classList.remove('sel'));
-  b.classList.add('sel');
-});
-
-function logTerm(txt, cls='') {
-  if (!txt) return;
-  if (cls === '' && $('chkHideT').checked && /^ok\s+T:|^T:\d/.test(txt.trim())) return;
-  const box = $('termBox');
-  const d = document.createElement('div');
-  d.className = 'line ' + cls; d.textContent = txt;
-  box.appendChild(d);
-  while (box.children.length > 400) box.removeChild(box.firstChild);
-  box.scrollTop = box.scrollHeight;
-  if (cls !== '' || /echo:|error:|X:|TRIGGERED|open|M593|M851|M203|M201|M204/i.test(txt)) {
-    const db = $('diagBox'), d2 = d.cloneNode(true);
-    db.appendChild(d2);
-    while (db.children.length > 60) db.removeChild(db.firstChild);
-    db.scrollTop = db.scrollHeight;
-  }
+  ws.onclose = () => {
+    setWsState('bad', 'Offline');
+    clearTimeout(S.reconn);
+    S.reconn = setTimeout(connectWS, 3000);
+  };
+  ws.onerror = () => setWsState('bad', 'Error');
+  ws.onmessage = async ev => {
+    const dispatchLine = line => {
+      const s = line.trim();
+      if (!s || s.startsWith('PING:')) return;
+      if (s.startsWith('CURRENT_ID:') || s.startsWith('ACTIVE_ID:')) {
+        setWsState('ok', 'Connected · :81');
+        return;
+      }
+      parseLine(s);
+    };
+    if (typeof ev.data === 'string') {
+      ev.data.split(/\r?\n/).forEach(dispatchLine);
+      return;
+    }
+    let chunk = '';
+    if (ev.data instanceof ArrayBuffer) {
+      chunk = new TextDecoder().decode(ev.data);
+    } else if (ev.data instanceof Blob) {
+      chunk = await ev.data.text();
+    }
+    if (!chunk) return;
+    wsBuf += chunk;
+    const lines = wsBuf.split(/\r?\n/);
+    wsBuf = lines.pop() || '';
+    lines.forEach(dispatchLine);
+  };
 }
 
-let cmdChain = Promise.resolve(), cmdBusy = 0, jogQueued = 0, m114Timer = null;
-const curPos = { x: 100, y: 100, z: 5 }, curM206 = { x: 0, y: 0, z: 0 }, curM851 = { x: -25, y: 23, z: -3.20 };
-
-async function setNozzleAsCenter() {
-  await sendCmd('M114\nM206', true);
-  await new Promise(r => setTimeout(r, 350));
-  const nhx = +(curM206.x + (100 - curPos.x)).toFixed(2);
-  const nhy = +(curM206.y + (100 - curPos.y)).toFixed(2);
-  await sendCmd(`M206 X${nhx} Y${nhy}\nG92 X100 Y100\nM500\nM206\nM114`);
-  toast(`Bed center saved! M206 X${nhx} Y${nhy}`);
-}
-async function setProbeAsCenter() {
-  if (!confirm('Is the BLTouch PIN (not nozzle!) currently directly over bed center (100,100)? This overwrites M851 X/Y.')) return;
-  await sendCmd('M114\nM851', true);
-  await new Promise(r => setTimeout(r, 600));
-  const px = +(100 - curPos.x).toFixed(2);
-  const py = +(100 - curPos.y).toFixed(2);
-  await sendCmd(`M851 X${px} Y${py}\nM500\nM851`);
-  toast(`BLTouch XY offset saved! X${px} Y${py}`);
-}
-function goProbeCenter() {
-  const nx = (100 - curM851.x).toFixed(2), ny = (100 - curM851.y).toFixed(2);
-  sendCmd(`G0 X${nx} Y${ny} F6000\nM114`);
-}
-function saveM206() {
-  const hx = parseFloat($('calHx').value) || 0, hy = parseFloat($('calHy').value) || 0;
-  sendCmd(`M206 X${hx.toFixed(2)} Y${hy.toFixed(2)}\nM500\nM206`);
-  toast(`Saved M206 X${hx.toFixed(2)} Y${hy.toFixed(2)}`);
-}
-function saveM851() {
-  const px = parseFloat($('calPx').value) || 0, py = parseFloat($('calPy').value) || 0, pz = parseFloat($('calPz').value) || 0;
-  sendCmd(`M851 X${px.toFixed(2)} Y${py.toFixed(2)} Z${pz.toFixed(2)}\nM500\nM851`);
-  toast(`Saved M851 X${px.toFixed(2)} Y${py.toFixed(2)} Z${pz.toFixed(2)}`);
-}
-function runSafeG29() {
-  if (!confirm('Home and run 5x5 Bilinear ABL?')) return;
-  sendCmd('G28\nG29');
-}
-
-async function _execCmd(cmd, silent=false) {
-  try {
-    const r = await fetch('/command?commandText=' + encodeURIComponent(cmd));
-    const t = await r.text();
-    if (cmd.startsWith('[ESP') && t.trim()) logTerm(t.trim(), 'sys');
-    return t;
-  } catch (e) {
-    if (!silent) logTerm('HTTP error: ' + e.message, 'err');
-    return '';
-  }
-}
-
-function sendCmd(cmd, silent=false) {
-  if (!cmd) return Promise.resolve('');
-  const c = cmd.trim();
-  if (!c) return Promise.resolve('');
-  if (!silent) logTerm('> ' + c.replace(/\n/g, ' | '), 'sent');
-  if (/^(M112|M410|\[ESP444\])/i.test(c)) return _execCmd(c, silent);
-  cmdBusy++;
-  const run = () => _execCmd(c, silent).finally(() => { cmdBusy = Math.max(0, cmdBusy - 1); });
-  cmdChain = cmdChain.then(run, run);
-  return cmdChain;
-}
-
-function submitCmd() {
-  const v = $('cmdIn').value.trim(); if (!v) return;
-  hist.unshift(v); if (hist.length > 50) hist.pop(); hIdx = -1;
-  $('cmdIn').value = ''; sendCmd(v);
-}
-function cmdKey(e) {
-  if (e.key === 'Enter') submitCmd();
-  else if (e.key === 'ArrowUp') { if (hIdx + 1 < hist.length) $('cmdIn').value = hist[++hIdx]; }
-  else if (e.key === 'ArrowDown') { if (hIdx > 0) $('cmdIn').value = hist[--hIdx]; else { hIdx = -1; $('cmdIn').value = ''; } }
-}
-
-function jog(ax, dir) {
-  if (jogQueued >= 2) return;
-  jogQueued++;
-  const f = ax === 'Z' ? 400 : 3600;
-  sendCmd(`G91\nG0 ${ax}${(dir * stepSize).toFixed(2)} F${f}\nG90`).finally(() => {
-    jogQueued = Math.max(0, jogQueued - 1);
-  });
-  clearTimeout(m114Timer);
-  m114Timer = setTimeout(() => { if (jogQueued === 0) sendCmd('M114', true); }, 400);
-}
-function extrude(dir) {
-  if (jogQueued >= 2) return;
-  jogQueued++;
-  const len = parseFloat($('inE').value) || 10;
-  sendCmd(`M83\nG1 E${(dir * len).toFixed(1)} F300\nM82`).finally(() => {
-    jogQueued = Math.max(0, jogQueued - 1);
-  });
-}
-function setTemp(h, val) {
-  sendCmd((h === 0 ? 'M104 S' : 'M140 S') + val);
-  toast((h === 0 ? 'Hotend' : 'Bed') + ' target ' + val + '\u00B0C');
-}
-function babystep(dz) { sendCmd('M290 Z' + dz.toFixed(2)); toast('Babystep Z ' + (dz > 0 ? '+' : '') + dz + ' mm'); }
-function calcRT() {
-  const sec = parseFloat($('rtSec').value) || 0;
-  $('rtHz').textContent = (5.0 * Math.pow(2, sec / 40.0)).toFixed(2) + ' Hz';
-  sendCmd('M495 G' + sec);
-}
-
-function handleLine(line) {
-  const cleaned = line.replace(/^(?:(?:PING|CURRENT_ID|ACTIVE_ID):\d+\s*)+/g, '');
-  const s = cleaned.trim();
-  if (!s) {
-    if (collectingMesh && meshBuf.length) { collectingMesh = false; setMesh(meshBuf); }
+let meshCollecting = false, meshRows = [];
+function parseLine(s) {
+  // Temperature line
+  const tm = s.match(/T:(-?\d+(?:\.\d+)?)\s*\/(-?\d+(?:\.\d+)?).*?B:(-?\d+(?:\.\d+)?)\s*\/(-?\d+(?:\.\d+)?)/);
+  if (tm) {
+    S.hot.cur = parseFloat(tm[1]); S.hot.tgt = parseFloat(tm[2]);
+    S.bed.cur = parseFloat(tm[3]); S.bed.tgt = parseFloat(tm[4]);
+    document.getElementById('t0cur').textContent = S.hot.cur.toFixed(1) + ' °C';
+    document.getElementById('t0tgt').textContent = S.hot.tgt.toFixed(0);
+    document.getElementById('t0tag').textContent = S.hot.tgt > 0 ? (Math.abs(S.hot.cur - S.hot.tgt) < 2 ? 'At temp' : 'Heating') : 'Idle';
+    document.getElementById('b0cur').textContent = S.bed.cur.toFixed(1) + ' °C';
+    document.getElementById('b0tgt').textContent = S.bed.tgt.toFixed(0);
+    document.getElementById('b0tag').textContent = S.bed.tgt > 0 ? (Math.abs(S.bed.cur - S.bed.tgt) < 2 ? 'At temp' : 'Heating') : 'Idle';
+    S.hist.push({ h: S.hot.cur, ht: S.hot.tgt, b: S.bed.cur, bt: S.bed.tgt });
+    if (S.hist.length > S.histMax) S.hist.shift();
+    drawChart();
+    if (!document.getElementById('hideT').checked) logTerm(s, 'ok');
     return;
   }
-  const tm = s.match(/T:([\d.]+)\s*\/([\d.]+)/);
-  const bm = s.match(/B:([\d.]+)\s*\/([\d.]+)/);
-  if (tm) {
-    const t0 = parseFloat(tm[1]), t0t = parseFloat(tm[2]);
-    $('t0Val').textContent = t0.toFixed(1) + ' / ' + t0t.toFixed(0) + '\u00B0';
-    tempHist.t0.push(t0); tempHist.t0t.push(t0t);
-    if (bm) {
-      const tb = parseFloat(bm[1]), tbt = parseFloat(bm[2]);
-      $('tbVal').textContent = tb.toFixed(1) + ' / ' + tbt.toFixed(0) + '\u00B0';
-      tempHist.tb.push(tb); tempHist.tbt.push(tbt);
-    }
-    while (tempHist.t0.length > 90) { tempHist.t0.shift(); tempHist.t0t.shift(); tempHist.tb.shift(); tempHist.tbt.shift(); }
-    drawTempChart();
+
+  logTerm(s, s.startsWith('Error:') || s.startsWith('echo:busy') ? 'err' : '');
+
+  // Coordinates
+  const pm = s.match(/X:(-?\d+\.\d+)\s+Y:(-?\d+\.\d+)\s+Z:(-?\d+\.\d+)/);
+  if (pm && !s.includes('M851')) {
+    S.pos = { x: parseFloat(pm[1]), y: parseFloat(pm[2]), z: parseFloat(pm[3]) };
+    document.getElementById('cx').textContent = S.pos.x.toFixed(1);
+    document.getElementById('cy').textContent = S.pos.y.toFixed(1);
+    document.getElementById('cz').textContent = S.pos.z.toFixed(2);
   }
-  const pm = s.match(/X:([-\d.]+)\s+Y:([-\d.]+)\s+Z:([-\d.]+)/);
-  if (pm && !s.includes('M851') && !s.includes('M593') && !s.includes('M206') && !s.includes('M201') && !s.includes('M203') && !s.includes('M92')) {
-    curPos.x = parseFloat(pm[1]); curPos.y = parseFloat(pm[2]); curPos.z = parseFloat(pm[3]);
-    $('posPill').textContent = `X:${pm[1]} Y:${pm[2]} Z:${pm[3]}`;
+
+  // Offsets & LA
+  const m851 = s.match(/M851\s+X(-?\d+(?:\.\d+)?)\s+Y(-?\d+(?:\.\d+)?)\s+Z(-?\d+(?:\.\d+)?)/);
+  if (m851) {
+    document.getElementById('pox').value = m851[1];
+    document.getElementById('poy').value = m851[2];
+    document.getElementById('poz').value = m851[3];
   }
-  const hm = s.match(/M206\s+X([-\d.]+)\s+Y([-\d.]+)\s+Z([-\d.]+)/);
-  if (hm) {
-    curM206.x = parseFloat(hm[1]); curM206.y = parseFloat(hm[2]); curM206.z = parseFloat(hm[3]);
-    if ($('calHx')) { $('calHx').value = hm[1]; $('calHy').value = hm[2]; }
+  const m206 = s.match(/M206\s+X(-?\d+(?:\.\d+)?)\s+Y(-?\d+(?:\.\d+)?)/);
+  if (m206) {
+    document.getElementById('hox').value = m206[1];
+    document.getElementById('hoy').value = m206[2];
   }
-  const sdm = s.match(/SD printing byte (\d+)\/(\d+)/);
-  if (sdm) {
-    const cur = parseInt(sdm[1]), tot = Math.max(1, parseInt(sdm[2]));
-    const pct = Math.min(100, (cur / tot) * 100);
-    $('sdState').textContent = 'Printing';
-    $('progFill').style.width = pct.toFixed(1) + '%';
-    $('progTxt').textContent = pct.toFixed(1) + '%';
-    updateEtaFromBytes(cur, tot);
-  } else if (s.includes('Not SD printing')) {
-    $('sdState').textContent = 'Idle';
-    etaState.startMs = 0; etaState.m73Left = null;
-    if ($('etaTxt')) $('etaTxt').textContent = 'Elapsed -- · Left --';
+  const m900 = s.match(/M900\s+.*K(-?\d+(?:\.\d+)?)/);
+  if (m900) document.getElementById('laK').value = m900[1];
+
+  // Print progress M27 / M31 / M73
+  const sdM = s.match(/SD printing byte\s+(\d+)\/(\d+)/i);
+  if (sdM) {
+    const a = parseInt(sdM[1], 10), b = parseInt(sdM[2], 10) || 1;
+    S.print.active = true;
+    S.print.pct = Math.min(100, (a / b) * 100);
+    updateJobUI();
   }
-  const m31 = s.match(/Print time:\s*(.+)$/i);
-  if (m31) { etaState.elapsedStr = m31[1].trim(); renderEta(); }
-  const m73 = s.match(/Time left:\s*(\d+)m/i);
-  if (m73) { etaState.m73Left = parseInt(m73[1]) * 60; renderEta(); }
-  const zm = s.match(/M851\s+X([-\d.]+)\s+Y([-\d.]+)\s+Z([-\d.]+)/);
-  if (zm) {
-    curM851.x = parseFloat(zm[1]); curM851.y = parseFloat(zm[2]); curM851.z = parseFloat(zm[3]);
-    $('zOffLbl').textContent = 'Z-Offset: ' + zm[3]; $('inZOff').value = zm[3];
-    if ($('calPx')) { $('calPx').value = zm[1]; $('calPy').value = zm[2]; $('calPz').value = zm[3]; }
+  if (/Not SD printing/i.test(s)) {
+    S.print.active = false;
+    S.print.pct = 0;
+    updateJobUI();
   }
-  const shm = s.match(/M593\s+([XY])\s+F([\d.]+)\s+D([\d.]+)/);
-  if (shm) {
-    if (shm[1] === 'X') { $('shFx').value = shm[2]; $('shDx').value = shm[3]; }
-    else { $('shFy').value = shm[2]; $('shDy').value = shm[3]; }
+  const elM = s.match(/Print time:\s*(.+)/i);
+  if (elM) { S.print.lastElapsed = elM[1].trim(); updateJobUI(); }
+  const leftM = s.match(/(?:Time left|Remaining):\s*(.+)/i);
+  if (leftM) { S.print.lastLeft = leftM[1].trim(); updateJobUI(); }
+  const m73 = s.match(/P(\d+)\s+R(\d+)/);
+  if (m73 && s.includes('M73')) {
+    S.print.pct = parseInt(m73[1], 10);
+    S.print.lastLeft = m73[2] + 'm';
+    updateJobUI();
   }
-  if (s.includes('Probing Point')) toast(s.replace(/^.*Probing Point/, 'Probing Point'));
-  else if (s.includes('Probing Failed')) toast('Probing Failed! Check bed tilt / BLTouch');
-  else if (s.includes('Invalid mesh')) toast('No valid mesh saved yet \u2014 run G29 first');
-  if (s.includes('Bilinear Leveling Grid:')) { collectingMesh = true; meshBuf = []; }
-  else if (collectingMesh) {
-    const rowM = s.match(/^\s*\d+\s+((?:[+-]?\d+\.\d+\s*)+)$/);
+
+  // Mesh parsing (stop after 4x4 bilinear grid before Catmull-Rom subdivided grid)
+  if (/Bilinear Leveling Grid:/i.test(s)) { meshCollecting = true; meshRows = []; return; }
+  if (meshCollecting) {
+    if (/Subdivided/i.test(s)) { meshCollecting = false; return; }
+    const rowM = s.match(/^\s*\d+\s+([+-]?\d+\.\d+(?:\s+[+-]?\d+\.\d+){2,})/);
     if (rowM) {
-      const vals = rowM[1].trim().split(/\s+/).map(Number).filter(n => !isNaN(n));
-      if (vals.length) meshBuf.push(vals);
-    } else if (meshBuf.length) {
-      collectingMesh = false; setMesh(meshBuf);
+      meshRows.push(rowM[1].trim().split(/\s+/).map(Number));
+      if (meshRows.length >= 4) { S.mesh = meshRows; meshCollecting = false; updateMeshStats(); drawMesh(); }
+    } else if (/ok/i.test(s) || s.length === 0) {
+      if (meshRows.length >= 2) { S.mesh = meshRows; updateMeshStats(); drawMesh(); }
+      meshCollecting = false;
     }
   }
-  logTerm(s, s.startsWith('Error') || s.startsWith('!!') ? 'err' : (s === 'ok' ? 'ok' : ''));
 }
 
-function setMesh(rows) {
-  if (!rows.length) return;
-  meshData = rows; meshRows = rows.length; meshCols = rows[0].length;
-  let mn = 999, mx = -999, sum = 0, cnt = 0;
-  rows.forEach(r => r.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); sum += v; cnt++; }));
-  $('mMin').textContent = mn.toFixed(3);
-  $('mMax').textContent = mx.toFixed(3);
-  $('mRng').textContent = (mx - mn).toFixed(3);
-  $('mAvg').textContent = (sum / cnt).toFixed(3);
-  renderMeshGrid(mn, mx); drawMesh3D();
-  toast('Bed mesh updated ' + meshCols + '\u00D7' + meshRows);
+function updateJobUI() {
+  document.getElementById('jobFill').style.width = S.print.pct.toFixed(1) + '%';
+  document.getElementById('jobPct').textContent = S.print.pct.toFixed(1) + '%';
+  document.getElementById('jobTag').textContent = S.print.active ? 'Printing' : 'Idle';
+  document.getElementById('jobTag').className = 'tag ' + (S.print.active ? 'ok' : '');
+  document.getElementById('jobTitle').textContent = S.print.active ? (S.print.file || 'SD Print Running') : 'No active SD print';
+  document.getElementById('jobTime').textContent = 'Elapsed ' + (S.print.lastElapsed || '--') + ' · Left ' + (S.print.lastLeft || '--');
 }
 
-function meshColor(v, mn, mx) {
-  const t = Math.max(0, Math.min(1, (v - mn) / Math.max(0.05, mx - mn)));
-  const stops = [[96,165,250],[52,211,153],[251,191,36],[251,113,133]];
-  const p = t * 3, i = Math.min(2, Math.floor(p)), f = p - i;
-  const c = stops[i].map((a, k) => Math.round(a + (stops[i+1][k] - a) * f));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+function logTerm(txt, cls='') {
+  const out = document.getElementById('termOut');
+  const d = document.createElement('div');
+  d.className = 'term-l ' + (cls ? 'term-' + cls : '');
+  d.textContent = txt;
+  out.appendChild(d);
+  while (out.childElementCount > 260) out.firstElementChild.remove();
+  if (document.getElementById('autoScr').checked) out.scrollTop = out.scrollHeight;
 }
 
-function renderMeshGrid(mn, mx) {
-  const g = $('meshGrid'); g.innerHTML = '';
-  g.style.gridTemplateColumns = `repeat(${meshCols}, 1fr)`;
-  for (let j = meshRows - 1; j >= 0; j--) for (let i = 0; i < meshCols; i++) {
-    const v = meshData[j][i], c = document.createElement('div');
-    c.className = 'mc'; c.style.background = meshColor(v, mn, mx);
-    c.textContent = (v >= 0 ? '+' : '') + v.toFixed(3);
-    c.title = `I${i} J${j}`;
-    c.onclick = () => {
-      const nv = prompt(`Edit mesh point I${i} J${j} (current ${v}):`, v);
-      if (nv !== null && !isNaN(parseFloat(nv))) sendCmd(`M421 I${i} J${j} Z${parseFloat(nv).toFixed(3)}\nM420 V`);
-    };
-    g.appendChild(c);
-  }
-}
-
-function drawMesh3D() {
-  const cv = $('mesh3d'); if (!cv || !cv.offsetParent) return;
-  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  if (!meshData.length) {
-    ctx.fillStyle = css('--muted'); ctx.font = '500 14px Inter,system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('No mesh loaded \u2014 click "Load Mesh (M420 V)" or run G29', W / 2, H / 2); return;
-  }
-  let mn = 999, mx = -999;
-  meshData.forEach(r => r.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }));
-  const span = Math.max(0.05, mx - mn);
-  const proj = (i, j, z) => {
-    const nx = i / Math.max(1, meshCols - 1) - .5, ny = j / Math.max(1, meshRows - 1) - .5, nz = (z - mn) / span - .5;
-    return [W / 2 + (nx - ny) * W * .36, H * .58 + (nx + ny) * H * .22 - nz * 78];
-  };
-  ctx.lineJoin = 'round';
-  const order = [];
-  for (let j = 0; j < meshRows - 1; j++) for (let i = 0; i < meshCols - 1; i++) order.push([i, j]);
-  order.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
-  order.forEach(([i, j]) => {
-    const p1 = proj(i, j, meshData[j][i]), p2 = proj(i+1, j, meshData[j][i+1]),
-          p3 = proj(i+1, j+1, meshData[j+1][i+1]), p4 = proj(i, j+1, meshData[j+1][i]);
-    const avg = (meshData[j][i] + meshData[j][i+1] + meshData[j+1][i+1] + meshData[j+1][i]) / 4;
-    ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath();
-    ctx.fillStyle = meshColor(avg, mn, mx); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
-  });
-}
-
-function drawTempChart() {
-  const cv = $('tempChart'); if (!cv || !cv.offsetParent) return;
-  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, pad = 34;
-  ctx.clearRect(0, 0, W, H);
-  const maxT = 280;
-  ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.fillStyle = css('--muted'); ctx.font = '500 11px Inter,system-ui'; ctx.textAlign = 'left';
-  [0, 70, 140, 210, 280].forEach(t => {
-    const y = H - pad * .6 - (t / maxT) * (H - pad * 1.3);
-    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - 10, y); ctx.stroke();
-    ctx.fillText(t + '\u00B0', 4, y + 4);
-  });
-  const plot = (arr, color, dash, w) => {
-    if (arr.length < 2) return;
-    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    arr.forEach((v, i) => {
-      const x = pad + (i / 89) * (W - pad - 12);
-      const y = H - pad * .6 - Math.min(maxT, v) / maxT * (H - pad * 1.3);
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    });
-    ctx.stroke(); ctx.setLineDash([]);
-  };
-  plot(tempHist.t0t, 'rgba(244,63,94,.4)', [5, 5], 1.5);
-  plot(tempHist.tbt, 'rgba(59,130,246,.4)', [5, 5], 1.5);
-  plot(tempHist.t0, '#f43f5e', [], 2.8);
-  plot(tempHist.tb, '#3b82f6', [], 2.8);
-}
-
-function connectWS() {
-  const port = (location.port ? parseInt(location.port) : 80) + 1;
-  ws = new WebSocket(`ws://${location.hostname}:${port}/`);
-  let buf = '';
-  ws.onopen = () => {
-    $('wsDot').classList.add('on'); $('wsTxt').textContent = 'Connected (:' + port + ')';
-    setTimeout(() => { sendCmd('M105', true); sendCmd('M114', true); sendCmd('M27', true); sendCmd('M206', true); sendCmd('M851', true); sendCmd('M420 V', true); }, 500);
-  };
-  ws.onclose = () => { $('wsDot').classList.remove('on'); $('wsTxt').textContent = 'Reconnecting...'; setTimeout(connectWS, 3000); };
-  ws.onmessage = async evt => {
-    const txt = evt.data instanceof Blob ? await evt.data.text() : evt.data;
-    buf += txt; const parts = buf.split(/\r?\n/); buf = parts.pop(); parts.forEach(handleLine);
-  };
-}
-
-async function loadSD(path='/') {
-  curPath = path; $('sdPathLbl').textContent = path;
-  const tb = $('sdList'); tb.innerHTML = '<tr><td colspan="3" class="sub">Loading...</td></tr>';
+/* Commands */
+async function sendG(cmd) {
+  if (!cmd) return;
+  const payload = cmd.split(/[\r\n;]+/).map(s => s.trim()).filter(Boolean).join('\n');
+  if (!payload) return;
+  payload.split('\n').forEach(line => logTerm('> ' + line, 'tx'));
   try {
-    const r = await fetch('/upload?path=' + encodeURIComponent(path));
-    const j = await r.json();
-    if (!j.files) { tb.innerHTML = `<tr><td colspan="3" class="sub">${j.status || 'No SD card'}</td></tr>`; return; }
-    tb.innerHTML = '';
-    if (path !== '/') {
-      const up = path.replace(/\/[^/]+\/?$/, '') || '/';
-      tb.innerHTML += `<tr><td colspan="3"><button class="b sm" onclick="loadSD('${up}')">.. Up</button></td></tr>`;
-    }
-    j.files.forEach(f => {
-      const isDir = f.size === '-1' || f.size === -1;
-      const fp = (path === '/' ? '/' : path + '/') + f.name;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td class="mono" style="font-weight:500">${isDir ? '[DIR] ' : ''}${f.name}</td><td class="sub">${isDir ? '-' : f.size}</td><td><div class="row"></div></td>`;
-      const act = tr.querySelector('.row');
-      const mk = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'b sm ' + cls; b.textContent = txt; b.onclick = fn; act.appendChild(b); };
-      if (isDir) mk('Open', '', () => loadSD(fp));
-      else mk('Print', 'ok', () => { if (confirm('Start printing ' + f.name + '?')) sendCmd(`M23 ${fp}\nM24`); });
-      mk('Delete', 'dan', async () => {
-        if (!confirm('Delete ' + f.name + '?')) return;
-        await fetch(`/upload?path=${encodeURIComponent(path)}&action=${isDir ? 'deletedir' : 'delete'}&filename=${encodeURIComponent(f.name)}`);
-        loadSD(path);
-      });
-      tb.appendChild(tr);
+    const r = await fetch(BASE + '/command?commandText=' + encodeURIComponent(payload));
+    const txt = await r.text();
+    if (txt && txt.trim() && !/^ok$/i.test(txt.trim())) logTerm(txt.trim());
+  } catch (e) {
+    toast('Command failed to reach printer', 'bad');
+  }
+}
+
+function eStop() { if (confirm('Trigger emergency stop (M112)? Stepper motors and heaters will shut down immediately.')) sendG('M112'); }
+function abortPrint() { if (confirm('Abort active SD print and turn off heaters?')) { sendG('M25;M26;M104 S0;M140 S0;M107;M84'); S.print.active = false; S.print.pct = 0; updateJobUI(); } }
+
+function preheat(h, b) {
+  document.getElementById('inHot').value = h;
+  document.getElementById('inBed').value = b;
+  sendG('M104 S' + h + ';M140 S' + b);
+  toast(h === 0 && b === 0 ? 'Heaters turned off' : 'Preheating ' + h + ' / ' + b + ' °C', 'ok');
+}
+function setTemp(kind) {
+  if (kind === 'hot') sendG('M104 S' + (parseInt(g('inHot'), 10) || 0));
+  else sendG('M140 S' + (parseInt(g('inBed'), 10) || 0));
+}
+function onSl(k, v, cmd) {
+  document.getElementById('in' + k).value = v;
+  clearTimeout(slTimers[k]);
+  slTimers[k] = setTimeout(() => sendG(cmd + v), 180);
+}
+function onFanSl(v) {
+  document.getElementById('inFan').value = v;
+  const pwm = Math.round((parseInt(v, 10) || 0) * 255 / 100);
+  document.getElementById('fanVal').textContent = v + '%';
+  document.getElementById('fantag').textContent = v + '%';
+  document.getElementById('fanPwm').textContent = 'PWM ' + pwm;
+  clearTimeout(slTimers.fan);
+  slTimers.fan = setTimeout(() => sendG('M106 S' + pwm), 180);
+}
+
+/* Motion */
+let jogStep = 10;
+function setStep(v, btn) {
+  jogStep = v;
+  document.querySelectorAll('#stepSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function jog(axis, dir) {
+  const dist = (dir * jogStep).toFixed(2);
+  const feed = axis === 'Z' ? 300 : 3000;
+  sendG('G91;G1 ' + axis + dist + ' F' + feed + ';G90');
+}
+function extrude(dir) {
+  const len = (parseFloat(g('eLen')) || 10) * dir;
+  const spd = parseInt(g('eSpd'), 10) || 180;
+  sendG('G91;G1 E' + len.toFixed(1) + ' F' + spd + ';G90');
+}
+function baby(delta) {
+  S.babyTot += delta;
+  document.getElementById('bsTot').textContent = S.babyTot.toFixed(2);
+  sendG('M290 Z' + delta.toFixed(2));
+}
+function probeG29() {
+  if (confirm('Home printer and run 4×4 BLTouch bed leveling (G28 then G29)?')) sendG('G28;G29;M420 V');
+}
+function applyHomeOfs() { sendG('M206 X' + g('hox') + ' Y' + g('hoy')); toast('Home offset applied', 'ok'); }
+function applyProbeOfs() { sendG('M851 X' + g('pox') + ' Y' + g('poy') + ' Z' + g('poz')); toast('Probe offset applied', 'ok'); }
+function applyLA() { sendG('M900 K' + g('laK')); toast('Linear Advance K updated', 'ok'); }
+
+/* Console Input */
+function sendInput() {
+  const inp = document.getElementById('gIn');
+  const cmd = inp.value.trim();
+  if (!cmd) return;
+  S.cmdHist.unshift(cmd);
+  if (S.cmdHist.length > 40) S.cmdHist.pop();
+  S.cmdIdx = -1;
+  inp.value = '';
+  sendG(cmd);
+}
+function termKey(e) {
+  if (e.key === 'Enter') sendInput();
+  else if (e.key === 'ArrowUp' && S.cmdIdx + 1 < S.cmdHist.length) { S.cmdIdx++; e.target.value = S.cmdHist[S.cmdIdx]; }
+  else if (e.key === 'ArrowDown') { S.cmdIdx = Math.max(-1, S.cmdIdx - 1); e.target.value = S.cmdIdx >= 0 ? S.cmdHist[S.cmdIdx] : ''; }
+}
+function restartBoard() { if (confirm('Restart the MKS TinyBee ESP32 board now?')) sendG('[ESP444]RESTART'); }
+
+/* Thermal Chart */
+function drawChart() {
+  const c = document.getElementById('tempChart');
+  if (!c) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth || 400, h = 172;
+  c.width = w * dpr; c.height = h * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const inkMuted = cs.getPropertyValue('--muted').trim();
+  const lineCol = cs.getPropertyValue('--line').trim();
+  const priCol = cs.getPropertyValue('--pri').trim();
+  const bedCol = cs.getPropertyValue('--bed-c').trim();
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 34, r: 10, t: 10, b: 18 };
+  const gw = w - pad.l - pad.r, gh = h - pad.t - pad.b;
+  const maxT = 260;
+
+  ctx.font = '11px "JetBrains Mono",monospace';
+  ctx.fillStyle = inkMuted;
+  ctx.strokeStyle = lineCol;
+  ctx.lineWidth = 1;
+  [0, 50, 100, 150, 200, 250].forEach(v => {
+    const y = pad.t + gh - (v / maxT) * gh;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillText(String(v), 4, y + 4);
+  });
+
+  if (S.hist.length < 2) return;
+  const plot = (key, col, dash) => {
+    ctx.save();
+    ctx.strokeStyle = col; ctx.lineWidth = dash ? 1.2 : 2;
+    if (dash) ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    S.hist.forEach((pt, idx) => {
+      const x = pad.l + (idx / (S.histMax - 1)) * gw;
+      const y = pad.t + gh - Math.min(maxT, Math.max(0, pt[key])) / maxT * gh;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-  } catch (e) { tb.innerHTML = `<tr><td colspan="3" class="sub">${e.message}</td></tr>`; }
+    ctx.stroke();
+    ctx.restore();
+  };
+  plot('ht', priCol, true);
+  plot('bt', bedCol, true);
+  plot('h', priCol, false);
+  plot('b', bedCol, false);
 }
 
-function uploadSD() {
-  const f = $('sdUpFile').files[0]; if (!f) return;
-  const fd = new FormData(); fd.append('path', curPath); fd.append('myfile[]', f, (curPath === '/' ? '/' : curPath + '/') + f.name);
-  const xhr = new XMLHttpRequest();
-  $('sdProgWrap').style.display = 'block';
-  xhr.upload.onprogress = e => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); $('sdUpProg').style.width = p + '%'; $('sdUpTxt').textContent = p + '%'; } };
-  xhr.onload = () => { $('sdProgWrap').style.display = 'none'; toast('SD upload complete'); loadSD(curPath); };
-  xhr.onerror = () => { $('sdProgWrap').style.display = 'none'; toast('SD upload failed'); };
-  xhr.open('POST', '/upload'); xhr.send(fd);
+/* 3D Bed Mesh Canvas */
+function updateMeshStats() {
+  if (!S.mesh || !S.mesh.length) return;
+  const flat = S.mesh.flat();
+  const mn = Math.min(...flat), mx = Math.max(...flat), rng = mx - mn;
+  document.getElementById('meshStats').textContent =
+    S.mesh.length + '×' + S.mesh[0].length + ' · Min ' + mn.toFixed(3) + ' · Max ' + mx.toFixed(3) + ' · Range ' + rng.toFixed(3) + ' mm';
 }
+function drawMesh() {
+  const c = document.getElementById('meshCanvas');
+  if (!c) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth || 600, h = 300;
+  c.width = w * dpr; c.height = h * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const muted = cs.getPropertyValue('--muted').trim();
+  const ink = cs.getPropertyValue('--ink').trim();
+  ctx.clearRect(0, 0, w, h);
 
-async function loadSysInfo() { $('sysBox').textContent = await sendCmd('[ESP420]', true); }
-async function loadSpiffs() {
-  const r = await fetch('/files'); const j = await r.json();
-  $('spiffsList').textContent = j.files ? j.files.map(f => `${f.name} (${f.size})`).join('  |  ') : JSON.stringify(j);
-}
-function uploadSpiffs() {
-  const f = $('spiffsFile').files[0]; if (!f) return;
-  const fd = new FormData(); fd.append('path', '/'); fd.append('myfile[]', f, f.name);
-  const xhr = new XMLHttpRequest();
-  xhr.onload = () => { toast('WebUI uploaded, reloading...'); setTimeout(() => location.reload(), 1200); };
-  xhr.open('POST', '/files'); xhr.send(fd);
-}
-function uploadOTA() {
-  const f = $('otaFile').files[0]; if (!f || !confirm('Flash ' + f.name + ' via OTA?')) return;
-  const fd = new FormData(); fd.append('myfile[]', f, f.name);
-  const xhr = new XMLHttpRequest();
-  xhr.upload.onprogress = e => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); $('otaProg').style.width = p + '%'; $('otaTxt').textContent = 'Uploading ' + p + '%'; } };
-  xhr.onload = () => { $('otaTxt').textContent = 'OTA complete, rebooting...'; toast('OTA success!'); };
-  xhr.open('POST', '/updatefw'); xhr.send(fd);
-}
+  const grid = S.mesh || [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  const rows = grid.length, cols = grid[0].length;
+  const cx = w / 2, cy = h / 2 + 12, scale = Math.min(w, h) * 0.62;
 
-let pollTick = 0;
-const etaState = { startMs: 0, startByte: 0, elapsedStr: '', estLeftSec: null, m73Left: null };
-function fmtDur(sec) {
-  if (sec == null || !isFinite(sec) || sec < 0) return '--';
-  sec = Math.round(sec);
-  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  return h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`;
-}
-function renderEta() {
-  if (!$('etaTxt')) return;
-  const el = etaState.elapsedStr || (etaState.startMs ? fmtDur((Date.now() - etaState.startMs) / 1000) : '--');
-  const rem = etaState.m73Left != null ? fmtDur(etaState.m73Left) : fmtDur(etaState.estLeftSec);
-  $('etaTxt').textContent = `Elapsed ${el} · Left ${rem}`;
-}
-function updateEtaFromBytes(cur, tot) {
-  const now = Date.now();
-  if (!etaState.startMs || cur < etaState.startByte) { etaState.startMs = now; etaState.startByte = cur; }
-  const dt = (now - etaState.startMs) / 1000, db = cur - etaState.startByte;
-  if (dt > 5 && db > 100) etaState.estLeftSec = (tot - cur) / (db / dt);
-  renderEta();
-}
-setInterval(() => {
-  if (ws && ws.readyState === 1 && cmdBusy === 0 && jogQueued === 0) {
-    pollTick++;
-    sendCmd('M105', true);
-    if ($('sdState').textContent === 'Printing') {
-      sendCmd('M27', true);
-      if (pollTick % 4 === 0) sendCmd('M31', true);
-    } else if (pollTick % 2 === 0) {
-      sendCmd('M27', true);
+  function proj(nx, ny, nz) {
+    const cz = Math.cos(S.rotZ), sz = Math.sin(S.rotZ);
+    const rx = nx * cz - ny * sz, ry = nx * sz + ny * cz;
+    const cxr = Math.cos(S.rotX), sxr = Math.sin(S.rotX);
+    const py = ry * cxr - nz * sxr;
+    return [cx + rx * scale, cy + py * scale];
+  }
+  function shade(v) {
+    const t = Math.max(-1, Math.min(1, v / 0.25));
+    const lerp = (a, b, f) => Math.round(a + (b - a) * f);
+    if (t < 0) {
+      const f = -t;
+      return 'rgba(' + lerp(229, 59, f) + ',' + lerp(224, 110, f) + ',' + lerp(216, 156, f) + ',0.78)';
+    }
+    return 'rgba(' + lerp(229, 200, t) + ',' + lerp(224, 90, t) + ',' + lerp(216, 50, t) + ',0.78)';
+  }
+
+  for (let r = 0; r < rows - 1; r++) {
+    for (let col = 0; col < cols - 1; col++) {
+      const x0 = col / (cols - 1) - 0.5, x1 = (col + 1) / (cols - 1) - 0.5;
+      const y0 = r / (rows - 1) - 0.5, y1 = (r + 1) / (rows - 1) - 0.5;
+      const z00 = grid[r][col], z10 = grid[r][col + 1], z11 = grid[r + 1][col + 1], z01 = grid[r + 1][col];
+      const avg = (z00 + z10 + z11 + z01) / 4;
+      const p0 = proj(x0, y0, z00 * 1.4), p1 = proj(x1, y0, z10 * 1.4), p2 = proj(x1, y1, z11 * 1.4), p3 = proj(x0, y1, z01 * 1.4);
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath();
+      ctx.fillStyle = shade(avg); ctx.fill();
+      ctx.strokeStyle = 'rgba(35,32,28,0.22)'; ctx.lineWidth = 1; ctx.stroke();
     }
   }
-}, 2500);
+  ctx.font = '11px "JetBrains Mono",monospace';
+  ctx.fillStyle = ink;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const p = proj(col / (cols - 1) - 0.5, r / (rows - 1) - 0.5, grid[r][col] * 1.4);
+      ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(grid[r][col].toFixed(2), p[0] + 5, p[1] - 4);
+    }
+  }
+  if (!S.mesh) {
+    ctx.fillStyle = muted; ctx.font = '12px "DM Sans",sans-serif';
+    ctx.fillText('Run M420 V to load printer mesh', 14, 22);
+  }
+}
+(() => {
+  const c = document.getElementById('meshCanvas');
+  let drag = false, lx = 0, ly = 0;
+  c.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (!drag) return; S.rotZ += (e.clientX - lx) * 0.01; S.rotX = Math.max(0.15, Math.min(1.4, S.rotX + (e.clientY - ly) * 0.01)); lx = e.clientX; ly = e.clientY; drawMesh(); });
+  c.addEventListener('pointerup', () => drag = false);
+})();
 
-drawTempChart();
+/* SD Card Files Manager */
+function setSort(mode, btn) {
+  S.sdSort = mode;
+  document.querySelectorAll('#sortSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSD();
+}
+function parseSizeBytes(s) {
+  if (!s || s === '-1') return -1;
+  const m = String(s).match(/([\d.]+)\s*(B|KB|MB|GB)/i);
+  if (!m) return 0;
+  const n = parseFloat(m[1]), u = m[2].toUpperCase();
+  return n * (u === 'GB' ? 1e9 : u === 'MB' ? 1e6 : u === 'KB' ? 1e3 : 1);
+}
+function fmtTsLabel(ts, dtStr) {
+  if (!ts || ts < 1577836800) return dtStr || 'Timestamp unavailable';
+  const diff = Math.floor(Date.now() / 1000) - ts;
+  let rel = '';
+  if (diff >= 0 && diff < 60) rel = 'Just now';
+  else if (diff >= 60 && diff < 3600) rel = Math.floor(diff / 60) + 'm ago';
+  else if (diff >= 3600 && diff < 86400) rel = Math.floor(diff / 3600) + 'h ago';
+  return rel ? (rel + ' · ' + dtStr) : dtStr;
+}
+
+async function loadSD(path = '/') {
+  sdCurPath = path.startsWith('/') ? path : '/' + path;
+  if (!sdCurPath.endsWith('/')) sdCurPath += '/';
+  document.getElementById('sdPath').textContent = sdCurPath;
+  try {
+    const r = await fetch(BASE + '/upload?path=' + encodeURIComponent(sdCurPath));
+    const j = await r.json();
+    S.sdFiles = j.files || [];
+    document.getElementById('sdUsage').textContent = j.used && j.total
+      ? (j.used + ' / ' + j.total + ' (' + j.occupation + '%)')
+      : (j.status || 'SD Ready');
+    renderSD();
+  } catch (e) {
+    document.getElementById('sdList').innerHTML = '<div class="sub">Unable to load SD files</div>';
+  }
+}
+
+function renderSD() {
+  const list = document.getElementById('sdList');
+  const q = (document.getElementById('sdSearch').value || '').trim().toLowerCase();
+  let items = S.sdFiles.filter(f => !q || (f.name || '').toLowerCase().includes(q) || (f.shortname || '').toLowerCase().includes(q));
+
+  items.sort((a, b) => {
+    const aDir = a.size === '-1', bDir = b.size === '-1';
+    if (aDir !== bDir) return aDir ? -1 : 1;
+    if (S.sdSort === 'newest') return ((b.ts || 0) - (a.ts || 0)) || String(a.name).localeCompare(String(b.name));
+    if (S.sdSort === 'size') return (b.rawsize || parseSizeBytes(b.size)) - (a.rawsize || parseSizeBytes(a.size));
+    return String(a.name).localeCompare(String(b.name));
+  });
+
+  if (!items.length) {
+    list.innerHTML = '<div class="sub">' + (q ? 'No matching files found' : 'Folder is empty') + '</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  items.forEach(f => {
+    const isDir = f.size === '-1';
+    const shortN = f.shortname || f.name;
+    const row = document.createElement('div');
+    row.className = 'file-item';
+
+    const main = document.createElement('div');
+    main.className = 'file-main';
+    main.innerHTML = '<div class="file-ic">' + (isDir
+      ? '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>') + '</div>';
+
+    const info = document.createElement('div');
+    info.style.minWidth = '0';
+    const nm = document.createElement('div');
+    nm.className = 'file-name';
+    nm.textContent = f.name;
+    info.appendChild(nm);
+
+    const meta = document.createElement('div');
+    meta.className = 'file-meta mono';
+    if (isDir) {
+      meta.textContent = 'Folder';
+    } else {
+      const parts = [f.size, fmtTsLabel(f.ts, f.datetime)];
+      if (shortN && shortN !== f.name) parts.push('8.3: ' + shortN);
+      meta.textContent = parts.filter(Boolean).join(' · ');
+    }
+    info.appendChild(meta);
+    main.appendChild(info);
+    row.appendChild(main);
+
+    const acts = document.createElement('div');
+    acts.className = 'file-acts';
+    if (isDir) {
+      const ob = document.createElement('button');
+      ob.className = 'btn btn-sm'; ob.textContent = 'Open';
+      ob.onclick = () => loadSD(sdCurPath + shortN + '/');
+      acts.appendChild(ob);
+
+      const db = document.createElement('button');
+      db.className = 'btn btn-sm btn-bad-soft'; db.textContent = 'Delete';
+      db.onclick = () => delSD(shortN, f.name, true);
+      acts.appendChild(db);
+    } else {
+      const pb = document.createElement('button');
+      pb.className = 'btn btn-sm btn-pri'; pb.textContent = 'Print';
+      pb.onclick = () => printSD(shortN, f.name);
+      acts.appendChild(pb);
+
+      const db = document.createElement('button');
+      db.className = 'btn btn-sm btn-bad-soft'; db.textContent = 'Delete';
+      db.onclick = () => delSD(shortN, f.name, false);
+      acts.appendChild(db);
+    }
+    row.appendChild(acts);
+    list.appendChild(row);
+  });
+}
+
+function sdUp() {
+  if (sdCurPath === '/') return;
+  const parts = sdCurPath.split('/').filter(Boolean);
+  parts.pop();
+  loadSD('/' + (parts.length ? parts.join('/') + '/' : ''));
+}
+async function sdMkdir() {
+  const n = prompt('Folder name:');
+  if (!n) return;
+  await fetch(BASE + '/upload?path=' + encodeURIComponent(sdCurPath) + '&action=createdir&filename=' + encodeURIComponent(n));
+  loadSD(sdCurPath);
+}
+function printSD(shortN, displayN) {
+  if (!confirm('Start SD print for "' + displayN + '"?')) return;
+  const full = (sdCurPath + shortN).replace(/\/+/g, '/');
+  S.print.file = displayN; S.print.active = true; S.print.pct = 0; updateJobUI();
+  sendG('M23 ' + full + ';M24');
+  toast('Started printing ' + displayN, 'ok');
+}
+async function delSD(shortN, displayN, isDir) {
+  if (!confirm('Delete "' + displayN + '" from SD card?')) return;
+  const act = isDir ? 'deletedir' : 'delete';
+  await fetch(BASE + '/upload?path=' + encodeURIComponent(sdCurPath) + '&action=' + act + '&filename=' + encodeURIComponent(shortN));
+  toast('Deleted ' + displayN, 'ok');
+  loadSD(sdCurPath);
+}
+
+function uploadSD(file) {
+  if (!file) return;
+  const box = document.getElementById('sdUpBox'), fill = document.getElementById('sdUpFill'),
+        st = document.getElementById('sdUpStat'), nm = document.getElementById('sdUpName');
+  box.classList.add('show');
+  nm.textContent = file.name;
+  st.textContent = '0%';
+  fill.style.width = '0%';
+
+  const fd = new FormData();
+  fd.append('path', sdCurPath);
+  fd.append('ts', String(Math.floor(Date.now() / 1000)));
+  fd.append(file.name + 'S', String(file.size));
+  fd.append('myfile[]', file, file.name);
+
+  const xhr = new XMLHttpRequest();
+  const t0 = performance.now();
+  xhr.open('POST', BASE + '/upload');
+  xhr.upload.onprogress = e => {
+    if (!e.lengthComputable) return;
+    const pct = Math.min(100, (e.loaded / e.total) * 100);
+    const sec = Math.max(0.1, (performance.now() - t0) / 1000);
+    const kbps = (e.loaded / 1024 / sec).toFixed(0);
+    fill.style.width = pct.toFixed(1) + '%';
+    st.textContent = pct.toFixed(0) + '% · ' + kbps + ' KB/s';
+  };
+  xhr.onload = () => {
+    const sec = Math.max(0.1, (performance.now() - t0) / 1000);
+    const kbps = (file.size / 1024 / sec).toFixed(0);
+    fill.style.width = '100%';
+    st.textContent = 'Done · ' + kbps + ' KB/s';
+    toast('Uploaded ' + file.name + ' at ' + kbps + ' KB/s', 'ok');
+    setTimeout(() => { box.classList.remove('show'); loadSD(sdCurPath); }, 1100);
+  };
+  xhr.onerror = () => {
+    box.classList.remove('show');
+    toast('SD upload failed', 'bad');
+  };
+  xhr.send(fd);
+}
+
+(() => {
+  const d = document.getElementById('sdDrop');
+  ['dragenter', 'dragover'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove('drag'); }));
+  d.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) uploadSD(f); });
+})();
+
+/* SPIFFS & OTA */
+async function loadSPIFFS() {
+  try {
+    const r = await fetch(BASE + '/files?path=/');
+    const j = await r.json();
+    document.getElementById('spUsage').textContent = (j.used || '?') + ' / ' + (j.total || '?') + ' (' + (j.occupation || '0') + '%)';
+    const list = document.getElementById('spList');
+    list.innerHTML = '';
+    (j.files || []).forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'file-item';
+      row.innerHTML = '<div class="file-main"><div class="file-name mono" style="font-size:12.5px">' + f.name + '</div></div>'
+        + '<div class="file-acts"><span class="sub mono" style="align-self:center">' + f.size + '</span></div>';
+      const db = document.createElement('button');
+      db.className = 'btn btn-sm btn-bad-soft'; db.textContent = 'Delete';
+      db.onclick = async () => {
+        if (!confirm('Delete SPIFFS file "' + f.name + '"?')) return;
+        await fetch(BASE + '/files?path=/&action=delete&filename=' + encodeURIComponent(f.name));
+        loadSPIFFS();
+      };
+      row.querySelector('.file-acts').appendChild(db);
+      list.appendChild(row);
+    });
+  } catch (e) {}
+}
+async function uploadSPIFFS(file) {
+  if (!file) return;
+  const fd = new FormData();
+  fd.append('path', '/');
+  fd.append(file.name + 'S', String(file.size));
+  fd.append('myfile[]', file, file.name);
+  await fetch(BASE + '/files', { method: 'POST', body: fd });
+  toast('Uploaded ' + file.name + ' to SPIFFS', 'ok');
+  loadSPIFFS();
+}
+function uploadFW(file) {
+  if (!file || !confirm('Flash "' + file.name + '" to printer firmware? Do not power off while flashing.')) return;
+  const box = document.getElementById('fwBox'), fill = document.getElementById('fwFill'), st = document.getElementById('fwStat');
+  box.classList.add('show');
+  document.getElementById('fwName').textContent = file.name;
+  const fd = new FormData();
+  fd.append('firmware.binS', String(file.size));
+  fd.append('myfile[]', file, 'firmware.bin');
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', BASE + '/updatefw');
+  xhr.upload.onprogress = e => {
+    if (e.lengthComputable) { const p = (e.loaded / e.total * 100).toFixed(0); fill.style.width = p + '%'; st.textContent = p + '%'; }
+  };
+  xhr.onload = () => { st.textContent = 'Rebooting'; toast('Firmware flashed, printer rebooting', 'ok'); setTimeout(() => location.reload(), 9000); };
+  xhr.onerror = () => toast('Firmware OTA failed', 'bad');
+  xhr.send(fd);
+}
+
+/* Polling */
+setInterval(() => { if (S.ws && S.ws.readyState === 1) sendG('M105'); }, 3500);
+setInterval(() => { if (S.ws && S.ws.readyState === 1 && S.print.active) sendG('M27;M31;M73'); }, 4000);
+
 connectWS();
+drawChart();
 </script>
 </body>
 </html>

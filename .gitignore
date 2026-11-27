@@ -12,6 +12,13 @@
 # Keep compiled ready-to-flash release firmware
 !firmware/firmware.bin
 
+# Android Studio / Gradle build artifacts (keep APK in android-app/release/)
+android-app/.gradle/
+android-app/.idea/
+android-app/local.properties
+android-app/**/build/
+!android-app/release/*.apk
+
 # Python / OS / IDE
 __pycache__/
 *.pyc
