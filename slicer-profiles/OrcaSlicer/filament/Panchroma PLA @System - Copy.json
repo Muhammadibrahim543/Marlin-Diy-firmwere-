@@ -1,0 +1,21 @@
+{
+	"compatible_printers": [
+		"MyMarlin 0.4 nozzle"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_settings_id": [
+		"Panchroma PLA @System - Copy"
+	],
+	"from": "User",
+	"inherits": "Panchroma PLA @System",
+	"name": "Panchroma PLA @System - Copy",
+	"nozzle_temperature": [
+		"205"
+	],
+	"nozzle_temperature_initial_layer": [
+		"215"
+	],
+	"version": "2.4.0.26"
+}

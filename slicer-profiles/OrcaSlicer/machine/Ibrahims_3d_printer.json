@@ -1,0 +1,128 @@
+{
+	"change_filament_gcode": "; --- COLOR CHANGE START ---\nM83                      ; relative extrusion\nG1 E-35 F3000             ; retract filament a bit\nG91                      ; relative positioning\nG1 Z10 F3000             ; lift nozzle 10mm from current height\nG90                      ; absolute positioning\nG1 X10 Y10 F3000         ; move to front-left corner (safe zone)\nM300 S440 P200           ; beep for attention\nM0 Change Filament       ; pause for user to swap filament\n\n; after you change filament and hit RESUME:\nG91                      ; relative mode again\nG1 Z-10 F3000            ; return nozzle to previous height\nG90                      ; back to absolute positioning\nG92 E0                   ; reset extruder position\nG1 E3 F1500              ; re-prime filament\nM82                      ; set absolute extrusion mode (Prusa default)\n; --- COLOR CHANGE END ---\n",
+	"deretraction_speed": [
+		"45",
+		"45",
+		"45"
+	],
+	"from": "User",
+	"gcode_flavor": "marlin2",
+	"host_type": "mks",
+	"inherits": "MyMarlin 0.4 nozzle",
+	"input_shaping_type": "ZV",
+	"machine_end_gcode": "M104 S0 ; turn off hotend\nM140 S0 ; turn off bed heater\nM106 S0 ; turn off fan\nG91 ; relative positioning\nG1 E-2 F2400 ; retract filament\nG1 Z10 F300 ; lift nozzle 10mm safely\nG90 ; back to absolute mode\nG1 X10 Y200 F3600 ; present bed forward\nM84 ; disable all stepper motors\nM300 S880 P250",
+	"machine_max_acceleration_extruding": [
+		"1500",
+		"1500",
+		"1500",
+		"1500",
+		"1500",
+		"1500"
+	],
+	"machine_max_acceleration_retracting": [
+		"1500",
+		"1500",
+		"1500",
+		"1500",
+		"1500",
+		"1500"
+	],
+	"machine_max_acceleration_travel": [
+		"2000",
+		"2000",
+		"2000",
+		"2000",
+		"2000",
+		"2000"
+	],
+	"machine_max_acceleration_x": [
+		"2500",
+		"2500",
+		"2500",
+		"2500",
+		"2500",
+		"2500"
+	],
+	"machine_max_acceleration_y": [
+		"2000",
+		"2000",
+		"2000",
+		"2000",
+		"2000",
+		"2000"
+	],
+	"machine_max_acceleration_z": [
+		"100",
+		"100",
+		"100",
+		"100",
+		"100",
+		"100"
+	],
+	"machine_max_speed_x": [
+		"220",
+		"220",
+		"220",
+		"220",
+		"220",
+		"220"
+	],
+	"machine_max_speed_y": [
+		"220",
+		"220",
+		"220",
+		"220",
+		"220",
+		"220"
+	],
+	"machine_max_speed_z": [
+		"8",
+		"8",
+		"8",
+		"8",
+		"8",
+		"8"
+	],
+	"machine_start_gcode": "; --- MKS TinyBee Fast & Safe Start G-code (Orca Slicer / Marlin 2) ---\nM204 P1500 R1500 T2000 ; safety override (prevents Orca M204 T0 planner freeze!)\nG90 ; absolute positioning\nM140 S[bed_temperature_initial_layer_single] ; heat bed to target\nM104 S[nozzle_temperature_initial_layer] ; heat nozzle directly to target\n\nG28 ; home all axes\nM420 S1 Z10 ; load & enable 4x4 Bed Mesh (10mm fade)\n\nG1 Z2.0 F300 ; safe slow Z lift\nG1 X180 Y20 F5000 ; move to right-side purge start\nM190 S[bed_temperature_initial_layer_single] ; wait for bed temp\nM109 S[nozzle_temperature_initial_layer] ; wait for nozzle temp\n\n; --- Nozzle Purge at X180 Start (for 200mm bed) ---\nM82 ; absolute extrusion for purge\nG92 E0 ; reset extruder\nG1 X180 Y20 Z0.3 F300 ; lower nozzle gently\nG1 X180 Y180 Z0.3 F1500.0 E15 ; draw the first purge line\nG1 X181 Y180 Z0.3 F5000.0 ; move slightly to the side\nG1 X181 Y20 Z0.3 F1500.0 E35 ; draw the second purge line back\nG92 E0 ; reset extruder again\nG1 Z2.0 F300 ; lift nozzle\nG1 X170 Y20 Z0.3 F5000.0 ; quick wipe move to break filament string\nG1 Z2.0 F300 ; safe lift before print\nM300 S600 P120 ; ready beep\nM117 Printing...\n",
+	"manual_filament_change": "1",
+	"name": "Ibrahims_3d_printer",
+	"nozzle_type": [
+		"hardened_steel",
+		"brass",
+		"brass"
+	],
+	"print_host": "http://192.168.0.101",
+	"print_host_webui": "192.168.0.101",
+	"printable_area": [
+		"0x0",
+		"200x0",
+		"200x200",
+		"0x200"
+	],
+	"printable_height": "200",
+	"printer_extruder_id": [
+		"1",
+		"1",
+		"1"
+	],
+	"printer_extruder_variant": [
+		"Direct Drive Standard",
+		"Direct Drive High Flow",
+		"Direct Drive Extra High Flow"
+	],
+	"printer_settings_id": "Ibrahims_3d_printer",
+	"printhost_apikey": "IBRAHIM",
+	"printhost_ssl_ignore_revoke": "1",
+	"retract_lift_enforce": [
+		"Top Only",
+		"Top Only",
+		"Top Only"
+	],
+	"retraction_length": [
+		"1",
+		"3",
+		"3"
+	],
+	"time_cost": "50",
+	"version": "2.3.0.3"
+}

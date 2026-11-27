@@ -1,0 +1,78 @@
+{
+	"compatible_printers": [
+		"MyMarlin 0.4 nozzle"
+	],
+	"default_filament_colour": [
+		"#00FFFF"
+	],
+	"enable_pressure_advance": [
+		"1"
+	],
+	"fan_max_speed": [
+		"70"
+	],
+	"fan_min_speed": [
+		"30"
+	],
+	"filament_cost": [
+		"5000"
+	],
+	"filament_deretraction_speed": [
+		"180"
+	],
+	"filament_end_gcode": [
+		"M104 S0 ; turn off hotend\nM140 S0 ; turn off bed heater\nM106 S0 ; turn off fan\nG91         ; relative positioning\nG1 Z10 F300 ; lift nozzle 10mm\nG90         ; back to absolute mode\nG1 X0 Y200 F6000 ; move bed forward\nG1 E-4 F3000 ; retract filament\nM84 ; disable all stepper motors\nM300 S1000 P500\n"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_flow_ratio": [
+		"0.97"
+	],
+	"filament_max_volumetric_speed": [
+		"14"
+	],
+	"filament_retract_when_changing_layer": [
+		"1"
+	],
+	"filament_retraction_length": [
+		"3"
+	],
+	"filament_retraction_speed": [
+		"180"
+	],
+	"filament_settings_id": [
+		"Generic PLA @System - Copy"
+	],
+	"filament_start_gcode": [
+		"\n\n; --- Single beep before print starts ---\nM300 S600 P120                   ; One short ready beep\n\nM117 Printing...\n"
+	],
+	"from": "User",
+	"hot_plate_temp_initial_layer": [
+		"60"
+	],
+	"inherits": "Generic PLA @System",
+	"name": "Generic PLA @System - Copy",
+	"nozzle_temperature": [
+		"218"
+	],
+	"nozzle_temperature_initial_layer": [
+		"225"
+	],
+	"nozzle_temperature_range_high": [
+		"226"
+	],
+	"nozzle_temperature_range_low": [
+		"219"
+	],
+	"pressure_advance": [
+		"0.03"
+	],
+	"slow_down_min_speed": [
+		"60"
+	],
+	"temperature_vitrification": [
+		"70"
+	],
+	"version": "2.3.0.3"
+}

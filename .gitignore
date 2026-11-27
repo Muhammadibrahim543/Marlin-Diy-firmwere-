@@ -1,0 +1,22 @@
+# PlatformIO & build artifacts
+.pio/
+**/.pio/
+.pioenvs/
+.piolibdeps/
+*.o
+*.d
+*.elf
+*.map
+*.bin.bak
+
+# Keep compiled ready-to-flash release firmware
+!firmware/firmware.bin
+
+# Python / OS / IDE
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vscode/
+*.tmp
+*.log
