@@ -26,7 +26,12 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
             printerIp = prefs.getString("ip", "192.168.0.101") ?: "192.168.0.101",
             darkMode = prefs.getBoolean("dark", false),
             autoReconnect = prefs.getBoolean("reconn", true),
-            hideTempSpam = prefs.getBoolean("hide_t", true)
+            hideTempSpam = prefs.getBoolean("hide_t", true),
+            psuMaxW = prefs.getInt("pwr_psu", 240),
+            hotendMaxW = prefs.getInt("pwr_hot", 40),
+            bedMaxW = prefs.getInt("pwr_bed", 144),
+            baseSysW = prefs.getInt("pwr_base", 22),
+            tariffBdt = prefs.getFloat("pwr_rate", 8.5f)
         )
     )
     val state: StateFlow<PrinterUiState> = _state.asStateFlow()
@@ -35,8 +40,11 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
     private var reconnectJob: Job? = null
     private var meshCollecting = false
     private val meshBuffer = mutableListOf<List<Float>>()
+    private var lastPowerSampleMs = 0L
 
     private val tempRegex = Regex("""T:(-?\d+(?:\.\d+)?)\s*/(-?\d+(?:\.\d+)?).*?B:(-?\d+(?:\.\d+)?)\s*/(-?\d+(?:\.\d+)?)""")
+    private val atPwmRegex = Regex("""(?:^|\s)@:(\d+)""")
+    private val batPwmRegex = Regex("""B@:(\d+)""")
     private val posRegex = Regex("""X:(-?\d+\.\d+)\s+Y:(-?\d+\.\d+)\s+Z:(-?\d+\.\d+)""")
     private val m851Regex = Regex("""M851\s+X(-?\d+(?:\.\d+)?)\s+Y(-?\d+(?:\.\d+)?)\s+Z(-?\d+(?:\.\d+)?)""")
     private val m206Regex = Regex("""M206\s+X(-?\d+(?:\.\d+)?)\s+Y(-?\d+(?:\.\d+)?)""")
@@ -113,14 +121,46 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
             val ht = tm.groupValues[2].toFloatOrNull() ?: 0f
             val bc = tm.groupValues[3].toFloatOrNull() ?: 0f
             val bt = tm.groupValues[4].toFloatOrNull() ?: 0f
+            val atVal = atPwmRegex.find(line)?.groupValues?.get(1)?.toIntOrNull()
+            val batVal = batPwmRegex.find(line)?.groupValues?.get(1)?.toIntOrNull()
+            val nowMs = System.currentTimeMillis()
             _state.update { st ->
                 val nextHist = (st.tempHistory + TempPoint(hc, ht, bc, bt)).takeLast(72)
+                val hotDuty = if (atVal != null) (atVal / 127f).coerceIn(0f, 1f) else if (ht > 0f && hc < ht - 1f) 1f else 0f
+                val bedDuty = if (batVal != null) (batVal / 127f).coerceIn(0f, 1f) else if (bt > 0f && bc < bt - 1f) 1f else 0f
+                val hotW = st.hotendMaxW * hotDuty
+                val bedW = st.bedMaxW * bedDuty
+                val fanW = (st.fanPct / 100f) * 3f
+                val totalW = st.baseSysW + fanW + hotW + bedW
+                val heating = (ht > 0f || bt > 0f || hotDuty > 0f || bedDuty > 0f)
+                var nextWh = st.sessionWh
+                var nextSec = st.sessionActiveSec
+                var nextPeak = st.peakWatts
+                if (heating) {
+                    if (lastPowerSampleMs > 0L) {
+                        val dtSec = ((nowMs - lastPowerSampleMs) / 1000f).coerceIn(0.2f, 15f)
+                        nextWh += totalW * (dtSec / 3600f)
+                        nextSec += dtSec.toLong().coerceAtLeast(1L)
+                    }
+                    lastPowerSampleMs = nowMs
+                    if (totalW > nextPeak) nextPeak = totalW
+                } else {
+                    lastPowerSampleMs = 0L
+                }
                 st.copy(
                     hotendCur = hc,
                     hotendTgt = ht,
                     bedCur = bc,
                     bedTgt = bt,
-                    tempHistory = nextHist
+                    tempHistory = nextHist,
+                    hotendPwmPct = (hotDuty * 100f).toInt(),
+                    bedPwmPct = (bedDuty * 100f).toInt(),
+                    liveWatts = totalW,
+                    liveHotW = hotW,
+                    liveBedW = bedW,
+                    peakWatts = nextPeak,
+                    sessionWh = nextWh,
+                    sessionActiveSec = nextSec
                 )
             }
             appendConsole(line, ConsoleEntry.Kind.TEMP)
@@ -435,6 +475,31 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
     fun setHideTempSpam(hide: Boolean) {
         prefs.edit().putBoolean("hide_t", hide).apply()
         _state.update { it.copy(hideTempSpam = hide) }
+    }
+
+    fun resetPowerSession() {
+        lastPowerSampleMs = 0L
+        _state.update { it.copy(peakWatts = 0f, sessionWh = 0f, sessionActiveSec = 0L) }
+        showToast("Session energy reset")
+    }
+
+    fun updatePowerConfig(psuW: Int, hotW: Int, bedW: Int, baseW: Int, tariff: Float) {
+        val cPsu = psuW.coerceAtLeast(50)
+        val cHot = hotW.coerceAtLeast(10)
+        val cBed = bedW.coerceAtLeast(20)
+        val cBase = baseW.coerceAtLeast(0)
+        val cRate = tariff.coerceAtLeast(0f)
+        prefs.edit()
+            .putInt("pwr_psu", cPsu)
+            .putInt("pwr_hot", cHot)
+            .putInt("pwr_bed", cBed)
+            .putInt("pwr_base", cBase)
+            .putFloat("pwr_rate", cRate)
+            .apply()
+        _state.update {
+            it.copy(psuMaxW = cPsu, hotendMaxW = cHot, bedMaxW = cBed, baseSysW = cBase, tariffBdt = cRate)
+        }
+        showToast("Power calibration saved")
     }
 
     fun clearConsole() {

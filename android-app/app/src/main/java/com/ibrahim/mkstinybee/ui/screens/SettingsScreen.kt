@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -49,6 +50,11 @@ fun SettingsScreen(
     var ipInput by remember(state.printerIp) { mutableStateOf(state.printerIp) }
     var darkInput by remember(state.darkMode) { mutableStateOf(state.darkMode) }
     var reconnInput by remember(state.autoReconnect) { mutableStateOf(state.autoReconnect) }
+    var psuInput by remember(state.psuMaxW) { mutableStateOf(state.psuMaxW.toString()) }
+    var hotInput by remember(state.hotendMaxW) { mutableStateOf(state.hotendMaxW.toString()) }
+    var bedInput by remember(state.bedMaxW) { mutableStateOf(state.bedMaxW.toString()) }
+    var baseInput by remember(state.baseSysW) { mutableStateOf(state.baseSysW.toString()) }
+    var tariffInput by remember(state.tariffBdt) { mutableStateOf(state.tariffBdt.toString()) }
     var confirmRestart by remember { mutableStateOf(false) }
 
     val fwPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -113,6 +119,51 @@ fun SettingsScreen(
                 ClayButton(
                     text = "Ping WebSocket",
                     onClick = vm::connect
+                )
+            }
+        }
+
+        ClayCard {
+            SectionHeader(title = "Power & Wattage Calibration", icon = Icons.Rounded.Bolt)
+            Spacer(Modifier.height(8.dp))
+            Text("MK2B 220mm on 24V = 144W nominal; 24V 10A PSU = 240W max", fontSize = 12.sp, color = clay.muted)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("PSU (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = psuInput, onValueChange = { psuInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Hotend (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = hotInput, onValueChange = { hotInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Bed (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = bedInput, onValueChange = { bedInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text("System (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = baseInput, onValueChange = { baseInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("BDT/kWh", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = tariffInput, onValueChange = { tariffInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                }
+                ClayButton(
+                    text = "Save",
+                    onClick = {
+                        vm.updatePowerConfig(
+                            psuInput.toIntOrNull() ?: 240,
+                            hotInput.toIntOrNull() ?: 40,
+                            bedInput.toIntOrNull() ?: 144,
+                            baseInput.toIntOrNull() ?: 22,
+                            tariffInput.toFloatOrNull() ?: 8.5f
+                        )
+                    },
+                    tone = ClayTone.PRIMARY
                 )
             }
         }

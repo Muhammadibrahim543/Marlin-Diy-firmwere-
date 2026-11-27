@@ -39,151 +39,157 @@ html.dark{
   --sh-pri:0 4px 12px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18);
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+@media(min-width:1440px){html,body{font-size:16px}}
 button,input,select{font:inherit;color:inherit}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 
-.wrap{max-width:1280px;margin:0 auto;padding:16px 20px 36px}
+.wrap{max-width:1720px;width:100%;margin:0 auto;padding:22px 28px 40px}
 
 /* Header & Sculpted Clay Status Bezel */
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px;background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card);border:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-mark{width:38px;height:38px;border-radius:var(--r-ctrl);background:var(--well);box-shadow:var(--sh-in);display:grid;place-items:center;color:var(--pri);flex-shrink:0}
-.brand h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:1.2}
-.brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:16px 22px;margin-bottom:20px;background:var(--card);border-radius:var(--r-card);box-shadow:var(--sh-card);border:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:46px;height:46px;border-radius:var(--r-ctrl);background:var(--well);box-shadow:var(--sh-in);display:grid;place-items:center;color:var(--pri);flex-shrink:0}
+.brand h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.2}
+.brand p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 
-.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.bezel{display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:var(--r-ctrl);background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line)}
-.conn-pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--ink2)}
-.bead{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background-color .2s var(--ease)}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bezel{display:flex;align-items:center;gap:14px;padding:8px 16px;border-radius:var(--r-ctrl);background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.conn-pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink2)}
+.bead{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background-color .2s var(--ease)}
 .bead.ok{background:var(--ok)}.bead.warn{background:var(--warn)}.bead.bad{background:var(--bad)}
-.bezel-sep{width:1px;height:16px;background:var(--line)}
-.coords{display:flex;gap:10px;font-size:12px;color:var(--ink2)}
+.bezel-sep{width:1px;height:18px;background:var(--line)}
+.coords{display:flex;gap:12px;font-size:13.5px;color:var(--ink2)}
 .coords b{color:var(--ink);font-weight:600}
 
 /* Navigation */
-.nav{display:flex;gap:8px;padding:6px;margin-bottom:18px;background:var(--well);border-radius:16px;box-shadow:var(--sh-in);border:1px solid var(--line);overflow-x:auto}
-.tab{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r-ctrl);border:1px solid transparent;background:transparent;color:var(--ink2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .16s var(--ease),background-color .16s var(--ease),transform .12s var(--ease)}
+.nav{display:flex;gap:10px;padding:8px;margin-bottom:22px;background:var(--well);border-radius:18px;box-shadow:var(--sh-in);border:1px solid var(--line);overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:var(--r-ctrl);border:1px solid transparent;background:transparent;color:var(--ink2);font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .16s var(--ease),background-color .16s var(--ease),transform .12s var(--ease)}
 .tab:hover{color:var(--ink)}
 .tab:active{transform:scale(.98)}
 .tab.active{background:var(--card-hi);color:var(--ink);font-weight:600;box-shadow:var(--sh-btn);border-color:var(--line)}
-.tab svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;opacity:.85}
+.tab svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none;opacity:.85}
 .tab.active svg{color:var(--pri);opacity:1}
 
 /* Layout & Cards */
 .sec{display:none}.sec.active{display:block;animation:fadeIn .18s var(--ease)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-.grid{display:grid;gap:16px}
+.grid{display:grid;gap:20px}
+.col-stack{display:flex;flex-direction:column;gap:20px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .span2{grid-column:span 2}
 @media(max-width:960px){.g3{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
-@media(max-width:720px){.g2,.g3{grid-template-columns:1fr}.span2{grid-column:span 1}.coords{display:none}}
+@media(max-width:720px){.wrap{padding:12px 14px 28px}.g2,.g3{grid-template-columns:1fr}.span2{grid-column:span 1}.coords{display:none}}
 
-.card{background:var(--card);border-radius:var(--r-card);padding:18px;box-shadow:var(--sh-card);border:1px solid var(--line)}
-.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.card-t{display:flex;align-items:center;gap:9px}
-.card-t h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
-.card-t svg{width:18px;height:18px;stroke:var(--ink2);stroke-width:1.5;fill:none;flex-shrink:0}
-.sub{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border-radius:var(--r-card);padding:22px 24px;box-shadow:var(--sh-card);border:1px solid var(--line)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.card-t{display:flex;align-items:center;gap:10px}
+.card-t h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.card-t svg{width:20px;height:20px;stroke:var(--ink2);stroke-width:1.5;fill:none;flex-shrink:0}
+.sub{font-size:13px;color:var(--muted)}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border-radius:var(--r-ctrl);border:1px solid var(--line);background:var(--card-hi);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;box-shadow:var(--sh-btn);white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:var(--r-ctrl);border:1px solid var(--line);background:var(--card-hi);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;box-shadow:var(--sh-btn);white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease)}
 .btn:hover{background:var(--card)}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
-.btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;flex-shrink:0}
+.btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;flex-shrink:0}
 .btn-pri{background:var(--pri);color:#fff;border-color:rgba(0,0,0,.08);box-shadow:var(--sh-pri)}
 .btn-pri:hover{background:var(--pri-h)}
 .btn-ok{background:var(--ok-t);color:var(--ok);border-color:rgba(61,122,90,.24)}
 .btn-bad{background:var(--bad);color:#fff;border-color:rgba(0,0,0,.1);box-shadow:var(--sh-pri)}
 .btn-bad-soft{background:var(--bad-t);color:var(--bad);border-color:rgba(184,59,59,.24)}
-.btn-sm{padding:6px 10px;font-size:12px;border-radius:var(--r-pill)}
-.btn-ic{width:34px;height:34px;padding:0}
-.btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:var(--r-pill)}
+.btn-ic{width:40px;height:40px;padding:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* Inputs & Recessed Wells */
-.inp{background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:7px 10px;font-size:13px;box-shadow:var(--sh-in);outline:none;min-width:0;transition:border-color .16s var(--ease)}
+.inp{background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-ctrl);padding:9px 12px;font-size:14px;box-shadow:var(--sh-in);outline:none;min-width:0;transition:border-color .16s var(--ease)}
 .inp:focus{border-color:var(--pri)}
-.inp-sm{width:76px;text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.inp-sm{width:88px;text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .inp-w{width:100%}
-label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink2);font-weight:500}
-.form-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2);font-weight:500}
+.form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
 /* Segmented pills */
 .seg{display:inline-flex;gap:4px;padding:4px;background:var(--well);border-radius:var(--r-ctrl);box-shadow:var(--sh-in);border:1px solid var(--line)}
-.seg button{padding:5px 10px;border-radius:var(--r-pill);border:1px solid transparent;background:transparent;color:var(--ink2);font-size:12px;font-weight:500;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
+.seg button{padding:7px 13px;border-radius:var(--r-pill);border:1px solid transparent;background:transparent;color:var(--ink2);font-size:13px;font-weight:500;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
 .seg button:active{transform:scale(.97)}
 .seg button.active{background:var(--card-hi);color:var(--ink);font-weight:600;box-shadow:var(--sh-btn);border-color:var(--line)}
 
 /* KPI Stat Blocks */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-@media(max-width:540px){.stats{grid-template-columns:1fr}}
-.stat{padding:12px 14px;border-radius:14px;background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line)}
-.stat-k{font-size:12px;color:var(--ink2);font-weight:500;display:flex;align-items:center;justify-content:space-between}
-.stat-v{font-size:24px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
-.stat-s{font-size:12px;color:var(--muted);margin-top:2px}
-.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-pill);font-size:11px;font-weight:500;background:var(--card-hi);color:var(--ink2);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:960px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.stats,.stats4{grid-template-columns:1fr}}
+.prog-rel{position:relative}
+.psu-mark{position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--ink2);opacity:.35;pointer-events:none}
+.stat{padding:16px 18px;border-radius:16px;background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.stat-k{font-size:13.5px;color:var(--ink2);font-weight:500;display:flex;align-items:center;justify-content:space-between}
+.stat-v{font-size:30px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.stat-s{font-size:13px;color:var(--muted);margin-top:3px}
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--r-pill);font-size:12px;font-weight:500;background:var(--card-hi);color:var(--ink2);border:1px solid var(--line)}
 .tag.hot{background:var(--pri-t);color:var(--pri);border-color:rgba(200,90,50,.22)}
 .tag.bed{background:var(--bed-t);color:var(--bed-c);border-color:rgba(59,110,156,.22)}
 .tag.ok{background:var(--ok-t);color:var(--ok);border-color:rgba(61,122,90,.22)}
 
 /* Thermal Curve */
-.chart-well{background:var(--well);border-radius:14px;padding:10px;box-shadow:var(--sh-in);border:1px solid var(--line);margin-top:12px}
-#tempChart{width:100%;height:172px;display:block}
-.legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--ink2);margin-top:8px}
-.lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.chart-well{background:var(--well);border-radius:16px;padding:14px;box-shadow:var(--sh-in);border:1px solid var(--line);margin-top:16px}
+#tempChart{width:100%;height:235px;display:block}
+.legend{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--ink2);margin-top:10px}
+.lg-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
 
 /* Progress Bar */
-.prog{height:10px;border-radius:99px;background:var(--well);box-shadow:var(--sh-in);overflow:hidden;border:1px solid var(--line)}
+.prog{height:12px;border-radius:99px;background:var(--well);box-shadow:var(--sh-in);overflow:hidden;border:1px solid var(--line)}
 .prog-fill{height:100%;width:0%;background:var(--pri);border-radius:99px;transition:width .25s var(--ease)}
-.meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--ink2);margin:8px 0 12px}
+.meta-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px;color:var(--ink2);margin:10px 0 14px}
 
 /* Range Slider */
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:var(--well);box-shadow:var(--sh-in);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--pri);border:2px solid var(--card-hi);box-shadow:var(--sh-btn);cursor:pointer}
-.ovr{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
-.ovr-row{display:grid;grid-template-columns:56px 1fr 56px auto;align-items:center;gap:8px;font-size:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:99px;background:var(--well);box-shadow:var(--sh-in);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--pri);border:2px solid var(--card-hi);box-shadow:var(--sh-btn);cursor:pointer}
+.ovr{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.ovr-row{display:grid;grid-template-columns:64px 1fr 66px auto;align-items:center;gap:10px;font-size:13.5px}
 
 /* Jog Pad */
-.jog-layout{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.jog-layout{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
 @media(max-width:560px){.jog-layout{grid-template-columns:1fr;justify-items:center}}
-.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:8px;padding:12px;background:var(--well);border-radius:var(--r-card);box-shadow:var(--sh-in);border:1px solid var(--line)}
-.pad button{padding:0;width:56px;height:56px;font-size:12px;font-weight:600;flex-direction:column;gap:2px}
-.z-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,68px);gap:10px;padding:14px;background:var(--well);border-radius:var(--r-card);box-shadow:var(--sh-in);border:1px solid var(--line)}
+.pad button{padding:0;width:68px;height:68px;font-size:14px;font-weight:600;flex-direction:column;gap:2px}
+.z-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 
 /* Mesh Canvas */
-.mesh-well{background:var(--well);border-radius:16px;padding:10px;box-shadow:var(--sh-in);border:1px solid var(--line)}
-#meshCanvas{width:100%;height:300px;display:block;cursor:grab;border-radius:10px}
+.mesh-well{background:var(--well);border-radius:16px;padding:14px;box-shadow:var(--sh-in);border:1px solid var(--line)}
+#meshCanvas{width:100%;height:390px;display:block;cursor:grab;border-radius:12px}
 #meshCanvas:active{cursor:grabbing}
-.mesh-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--ink2)}
-.ramp{width:110px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--bed-c),#d5cfc4,var(--pri));display:inline-block;vertical-align:middle;margin:0 6px}
+.mesh-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13.5px;color:var(--ink2)}
+.ramp{width:128px;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--bed-c),#d5cfc4,var(--pri));display:inline-block;vertical-align:middle;margin:0 8px}
 
 /* Files Manager */
-.drop{border:2px dashed rgba(35,32,28,.16);border-radius:16px;padding:18px;text-align:center;background:var(--well);box-shadow:var(--sh-in);cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease);margin-bottom:14px}
+.drop{border:2px dashed rgba(35,32,28,.16);border-radius:16px;padding:22px;text-align:center;background:var(--well);box-shadow:var(--sh-in);cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease);margin-bottom:16px}
 html.dark .drop{border-color:rgba(240,236,228,.16)}
 .drop:hover,.drop.drag{border-color:var(--pri);background:var(--pri-t)}
-.drop-t{font-size:14px;font-weight:600;color:var(--ink)}
-.drop-s{font-size:12px;color:var(--ink2);margin-top:3px}
-.up-box{display:none;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:var(--card-hi);border:1px solid var(--line);box-shadow:var(--sh-btn)}
+.drop-t{font-size:15.5px;font-weight:600;color:var(--ink)}
+.drop-s{font-size:13px;color:var(--ink2);margin-top:4px}
+.up-box{display:none;padding:14px 16px;margin-bottom:16px;border-radius:14px;background:var(--card-hi);border:1px solid var(--line);box-shadow:var(--sh-btn)}
 .up-box.show{display:block}
-.file-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
-.file-list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto;padding:2px}
-.file-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:14px;background:var(--card-hi);border:1px solid var(--line);box-shadow:var(--sh-btn)}
-.file-main{min-width:0;flex:1;display:flex;align-items:flex-start;gap:10px}
-.file-ic{width:34px;height:34px;border-radius:10px;background:var(--well);box-shadow:var(--sh-in);display:grid;place-items:center;color:var(--ink2);flex-shrink:0;margin-top:1px}
-.file-ic svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none}
-.file-name{font-size:13.5px;font-weight:600;color:var(--ink);word-break:break-word;line-height:1.35}
-.file-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;font-size:12px;color:var(--muted)}
-.file-acts{display:flex;gap:6px;flex-shrink:0}
+.file-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.file-list{display:flex;flex-direction:column;gap:10px;max-height:600px;overflow-y:auto;padding:2px}
+.file-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:16px;background:var(--card-hi);border:1px solid var(--line);box-shadow:var(--sh-btn)}
+.file-main{min-width:0;flex:1;display:flex;align-items:flex-start;gap:12px}
+.file-ic{width:38px;height:38px;border-radius:11px;background:var(--well);box-shadow:var(--sh-in);display:grid;place-items:center;color:var(--ink2);flex-shrink:0;margin-top:1px}
+.file-ic svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.6;fill:none}
+.file-name{font-size:15px;font-weight:600;color:var(--ink);word-break:break-word;line-height:1.35}
+.file-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:5px;font-size:13px;color:var(--muted)}
+.file-acts{display:flex;gap:8px;flex-shrink:0}
 @media(max-width:600px){.file-item{flex-direction:column;align-items:stretch}.file-acts{justify-content:flex-end}}
 
 /* Console */
-.term{height:360px;overflow-y:auto;padding:12px 14px;border-radius:14px;background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line);font:12.5px/1.55 var(--mono);color:var(--ink);word-break:break-word}
-.term-l{padding:1px 0}.term-tx{color:var(--pri);font-weight:500}.term-err{color:var(--bad);font-weight:500}.term-ok{color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.term{height:460px;overflow-y:auto;padding:14px 16px;border-radius:16px;background:var(--well);box-shadow:var(--sh-in);border:1px solid var(--line);font:13.5px/1.6 var(--mono);color:var(--ink);word-break:break-word}
+.term-l{padding:2px 0}.term-tx{color:var(--pri);font-weight:500}.term-err{color:var(--bad);font-weight:500}.term-ok{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 
 /* Toast */
 .toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:99;max-width:340px}
@@ -313,53 +319,135 @@ html.dark .drop{border-color:rgba(240,236,228,.16)}
         </div>
       </div>
 
-      <div class="card">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-h">
+            <div class="card-t">
+              <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <h2>Print Status & Overrides</h2>
+            </div>
+            <span class="tag" id="jobTag">Idle</span>
+          </div>
+
+          <div id="jobTitle" style="font-weight:600;font-size:15px;margin-bottom:10px">No active SD print</div>
+          <div class="prog"><div class="prog-fill" id="jobFill"></div></div>
+          <div class="meta-row mono">
+            <span id="jobPct">0%</span>
+            <span id="jobTime">Elapsed -- · Left --</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:12px">
+            <button class="btn btn-ok" onclick="sendG('M24')">Resume</button>
+            <button class="btn" onclick="sendG('M25')">Pause</button>
+            <button class="btn btn-bad-soft" onclick="abortPrint()">Abort Print</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="sendG('M1000')">Resume PLR</button>
+            <button class="btn btn-sm" onclick="sendG('M1000 C')">Clear PLR</button>
+            <button class="btn btn-sm" onclick="sendG('M27;M31;M73')">Sync Status</button>
+          </div>
+
+          <div class="sep"></div>
+
+          <div class="ovr">
+            <div class="ovr-row">
+              <span>Speed</span>
+              <input type="range" min="25" max="200" value="100" id="slSpd" oninput="onSl('Spd',this.value,'M220 S')">
+              <input class="inp inp-sm" style="width:66px" id="inSpd" value="100">
+              <span class="sub">%</span>
+            </div>
+            <div class="ovr-row">
+              <span>Flow</span>
+              <input type="range" min="50" max="150" value="100" id="slFlw" oninput="onSl('Flw',this.value,'M221 S')">
+              <input class="inp inp-sm" style="width:66px" id="inFlw" value="100">
+              <span class="sub">%</span>
+            </div>
+            <div class="ovr-row">
+              <span>Fan</span>
+              <input type="range" min="0" max="100" value="0" id="slFan" oninput="onFanSl(this.value)">
+              <input class="inp inp-sm" style="width:66px" id="inFan" value="0">
+              <span class="sub">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <div class="card-t">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+              <h2>Quick Actions & Live Z</h2>
+            </div>
+            <span class="mono sub">Babystep <span id="bsDashTot">0.00</span> mm</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:12px">
+            <button class="btn btn-pri" onclick="sendG('G28')">Home All</button>
+            <button class="btn" onclick="sendG('G28 X Y')">Home XY</button>
+            <button class="btn" onclick="sendG('M420 S1')">Mesh On</button>
+            <button class="btn btn-bad-soft" onclick="sendG('M84')">Motors Off</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="baby(-0.05)">Z -0.05</button>
+            <button class="btn btn-sm" onclick="baby(-0.01)">Z -0.01</button>
+            <button class="btn btn-sm" onclick="baby(0.01)">Z +0.01</button>
+            <button class="btn btn-sm" onclick="baby(0.05)">Z +0.05</button>
+            <button class="btn btn-sm btn-ok" onclick="sendG('M500')">Save M500</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card span2">
         <div class="card-h">
           <div class="card-t">
-            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <h2>Print Status & Overrides</h2>
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>
+            <h2>Power & Energy (24V 10A)</h2>
           </div>
-          <span class="tag" id="jobTag">Idle</span>
-        </div>
-
-        <div id="jobTitle" style="font-weight:600;font-size:14px;margin-bottom:8px">No active SD print</div>
-        <div class="prog"><div class="prog-fill" id="jobFill"></div></div>
-        <div class="meta-row mono">
-          <span id="jobPct">0%</span>
-          <span id="jobTime">Elapsed -- · Left --</span>
-        </div>
-
-        <div class="btn-row" style="margin-bottom:10px">
-          <button class="btn btn-ok" onclick="sendG('M24')">Resume</button>
-          <button class="btn" onclick="sendG('M25')">Pause</button>
-          <button class="btn btn-bad-soft" onclick="abortPrint()">Abort Print</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-sm" onclick="sendG('M1000')">Resume PLR</button>
-          <button class="btn btn-sm" onclick="sendG('M1000 C')">Clear PLR</button>
-          <button class="btn btn-sm" onclick="sendG('M27;M31;M73')">Sync Status</button>
-        </div>
-
-        <div class="sep"></div>
-
-        <div class="ovr">
-          <div class="ovr-row">
-            <span>Speed</span>
-            <input type="range" min="25" max="200" value="100" id="slSpd" oninput="onSl('Spd',this.value,'M220 S')">
-            <input class="inp inp-sm" style="width:54px" id="inSpd" value="100">
-            <span class="sub">%</span>
+          <div class="btn-row">
+            <span class="tag ok" id="psuTag">Safe headroom</span>
+            <button class="btn btn-sm" onclick="resetPowerSession()">Reset</button>
+            <button class="btn btn-sm" onclick="togglePwrCfg()">Configure</button>
           </div>
-          <div class="ovr-row">
-            <span>Flow</span>
-            <input type="range" min="50" max="150" value="100" id="slFlw" oninput="onSl('Flw',this.value,'M221 S')">
-            <input class="inp inp-sm" style="width:54px" id="inFlw" value="100">
-            <span class="sub">%</span>
+        </div>
+
+        <div class="stats4">
+          <div class="stat">
+            <div class="stat-k"><span>Estimated draw</span><span class="tag" id="psuPctTag">9%</span></div>
+            <div class="stat-v mono" id="pwrLive">22 W</div>
+            <div class="stat-s mono" id="pwrAmps">0.92 A @ 24V · 240W max</div>
           </div>
-          <div class="ovr-row">
-            <span>Fan</span>
-            <input type="range" min="0" max="100" value="0" id="slFan" oninput="onFanSl(this.value)">
-            <input class="inp inp-sm" style="width:54px" id="inFan" value="0">
-            <span class="sub">%</span>
+          <div class="stat">
+            <div class="stat-k"><span>Heater PID split</span><span class="tag hot" id="pwrDutyTag">@ 0% · B@ 0%</span></div>
+            <div class="stat-v mono" id="pwrHeaters">0 + 0 W</div>
+            <div class="stat-s mono" id="pwrHeaterSub">Hotend 40W · Bed 144W</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k"><span>Session energy</span><span class="tag" id="pwrActiveTag">Idle</span></div>
+            <div class="stat-v mono" id="pwrWh">0.0 Wh</div>
+            <div class="stat-s mono" id="pwrCost">0.00 BDT · Active 0m 00s</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k"><span>Peak & heat rate</span><span class="tag bed" id="pwrRateTag">-- °C/m</span></div>
+            <div class="stat-v mono" id="pwrPeak">0 W</div>
+            <div class="stat-s mono" id="pwrAvg">Avg 0 W during heating</div>
+          </div>
+        </div>
+
+        <div class="prog prog-rel" title="24V 10A PSU Load (80% recommended mark)">
+          <div class="prog-fill" id="psuFill"></div>
+          <div class="psu-mark" title="80% continuous safe limit (192W)"></div>
+        </div>
+        <div class="meta-row mono" style="margin-bottom:0">
+          <span>24V 10A PSU (80% safe = <span id="psuSafeW">192</span> W)</span>
+          <span id="psuLoadTxt">22 / 240 W</span>
+        </div>
+
+        <div id="pwrCfgBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <div class="form-row">
+            <label class="fld">PSU (W)<input class="inp inp-sm" id="cfgPsuW" type="number" value="240"></label>
+            <label class="fld">Hotend (W)<input class="inp inp-sm" id="cfgHotW" type="number" value="40"></label>
+            <label class="fld">MK2B Bed (W)<input class="inp inp-sm" id="cfgBedW" type="number" value="144"></label>
+            <label class="fld">System (W)<input class="inp inp-sm" id="cfgBaseW" type="number" value="22"></label>
+            <label class="fld">Tariff (BDT/kWh)<input class="inp inp-sm" id="cfgRate" type="number" step="0.1" value="8.5"></label>
+            <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="savePwrCfg()">Save</button>
           </div>
         </div>
       </div>
@@ -779,7 +867,18 @@ const S = {
   mesh: null, rotX: 0.58, rotZ: -0.62,
   sdFiles: [], sdSort: 'newest',
   print: { active: false, paused: false, file: '', pct: 0, elapsed: 0, left: -1, lastElapsed: '', lastLeft: '' },
-  cmdHist: [], cmdIdx: -1, babyTot: 0
+  cmdHist: [], cmdIdx: -1, babyTot: 0,
+  pwr: {
+    cfg: (() => {
+      try {
+        const j = JSON.parse(localStorage.getItem('tb_pwr_cfg') || '{}');
+        return { psuW: j.psuW || 240, hotW: j.hotW || 40, bedW: j.bedW || 144, baseW: j.baseW || 22, rate: j.rate || 8.5 };
+      } catch (e) { return { psuW: 240, hotW: 40, bedW: 144, baseW: 22, rate: 8.5 }; }
+    })(),
+    hotDuty: 0, bedDuty: 0, totalW: 22, hotEst: 0, bedEst: 0,
+    peakW: 0, energyWh: 0, activeSec: 0, lastTs: 0,
+    rateSamples: [], heatRateCpm: null
+  }
 };
 let sdCurPath = '/';
 let slTimers = {};
@@ -871,7 +970,7 @@ function connectWS() {
 
 let meshCollecting = false, meshRows = [];
 function parseLine(s) {
-  // Temperature line
+  // Temperature + PID PWM (@ / B@) line
   const tm = s.match(/T:(-?\d+(?:\.\d+)?)\s*\/(-?\d+(?:\.\d+)?).*?B:(-?\d+(?:\.\d+)?)\s*\/(-?\d+(?:\.\d+)?)/);
   if (tm) {
     S.hot.cur = parseFloat(tm[1]); S.hot.tgt = parseFloat(tm[2]);
@@ -885,6 +984,9 @@ function parseLine(s) {
     S.hist.push({ h: S.hot.cur, ht: S.hot.tgt, b: S.bed.cur, bt: S.bed.tgt });
     if (S.hist.length > S.histMax) S.hist.shift();
     drawChart();
+    const atM = s.match(/(?:^|\s)@:(\d+)/);
+    const batM = s.match(/B@:(\d+)/);
+    updatePowerSample(atM ? parseInt(atM[1], 10) : null, batM ? parseInt(batM[1], 10) : null);
     if (!document.getElementById('hideT').checked) logTerm(s, 'ok');
     return;
   }
@@ -1035,7 +1137,10 @@ function extrude(dir) {
 }
 function baby(delta) {
   S.babyTot += delta;
-  document.getElementById('bsTot').textContent = S.babyTot.toFixed(2);
+  const txt = S.babyTot.toFixed(2);
+  document.getElementById('bsTot').textContent = txt;
+  const dashBs = document.getElementById('bsDashTot');
+  if (dashBs) dashBs.textContent = txt;
   sendG('M290 Z' + delta.toFixed(2));
 }
 function probeG29() {
@@ -1068,7 +1173,7 @@ function drawChart() {
   const c = document.getElementById('tempChart');
   if (!c) return;
   const dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth || 400, h = 172;
+  const w = c.clientWidth || 500, h = 235;
   c.width = w * dpr; c.height = h * dpr;
   const ctx = c.getContext('2d');
   ctx.scale(dpr, dpr);
@@ -1125,7 +1230,7 @@ function drawMesh() {
   const c = document.getElementById('meshCanvas');
   if (!c) return;
   const dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth || 600, h = 300;
+  const w = c.clientWidth || 720, h = 390;
   c.width = w * dpr; c.height = h * dpr;
   const ctx = c.getContext('2d');
   ctx.scale(dpr, dpr);
@@ -1136,7 +1241,7 @@ function drawMesh() {
 
   const grid = S.mesh || [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
   const rows = grid.length, cols = grid[0].length;
-  const cx = w / 2, cy = h / 2 + 12, scale = Math.min(w, h) * 0.62;
+  const cx = w / 2, cy = h / 2 + 18, scale = Math.min(w, h) * 0.52;
 
   function proj(nx, ny, nz) {
     const cz = Math.cos(S.rotZ), sz = Math.sin(S.rotZ);
@@ -1437,12 +1542,116 @@ function uploadFW(file) {
   xhr.send(fd);
 }
 
+/* Power & Energy Estimation (24V 10A + @/B@ PID PWM) */
+function togglePwrCfg() {
+  const b = document.getElementById('pwrCfgBox');
+  const open = b.style.display === 'none';
+  b.style.display = open ? 'block' : 'none';
+  if (open) {
+    document.getElementById('cfgPsuW').value = S.pwr.cfg.psuW;
+    document.getElementById('cfgHotW').value = S.pwr.cfg.hotW;
+    document.getElementById('cfgBedW').value = S.pwr.cfg.bedW;
+    document.getElementById('cfgBaseW').value = S.pwr.cfg.baseW;
+    document.getElementById('cfgRate').value = S.pwr.cfg.rate;
+  }
+}
+function savePwrCfg() {
+  S.pwr.cfg = {
+    psuW: Math.max(50, parseFloat(g('cfgPsuW')) || 240),
+    hotW: Math.max(10, parseFloat(g('cfgHotW')) || 40),
+    bedW: Math.max(20, parseFloat(g('cfgBedW')) || 144),
+    baseW: Math.max(0, parseFloat(g('cfgBaseW')) || 22),
+    rate: Math.max(0, parseFloat(g('cfgRate')) || 8.5)
+  };
+  localStorage.setItem('tb_pwr_cfg', JSON.stringify(S.pwr.cfg));
+  document.getElementById('pwrCfgBox').style.display = 'none';
+  renderPowerUI();
+  toast('Power calibration saved', 'ok');
+}
+function resetPowerSession() {
+  S.pwr.peakW = 0; S.pwr.energyWh = 0; S.pwr.activeSec = 0;
+  S.pwr.lastTs = 0; S.pwr.rateSamples = []; S.pwr.heatRateCpm = null;
+  renderPowerUI();
+  toast('Session energy reset', 'ok');
+}
+function updatePowerSample(atVal, batVal) {
+  const p = S.pwr, cfg = p.cfg, now = Date.now();
+  if (atVal !== null && !isNaN(atVal)) p.hotDuty = Math.max(0, Math.min(1, atVal / 127));
+  else p.hotDuty = (S.hot.tgt > 0 && S.hot.cur < S.hot.tgt - 1) ? 1 : 0;
+  if (batVal !== null && !isNaN(batVal)) p.bedDuty = Math.max(0, Math.min(1, batVal / 127));
+  else p.bedDuty = (S.bed.tgt > 0 && S.bed.cur < S.bed.tgt - 1) ? 1 : 0;
+
+  p.hotEst = cfg.hotW * p.hotDuty;
+  p.bedEst = cfg.bedW * p.bedDuty;
+  const fanW = (S.fan / 100) * 3;
+  p.totalW = cfg.baseW + fanW + p.hotEst + p.bedEst;
+
+  const heating = (S.hot.tgt > 0 || S.bed.tgt > 0 || p.hotDuty > 0 || p.bedDuty > 0);
+  if (heating) {
+    if (p.lastTs > 0) {
+      const dt = Math.min(15, Math.max(0.2, (now - p.lastTs) / 1000));
+      p.activeSec += dt;
+      p.energyWh += p.totalW * (dt / 3600);
+    }
+    p.lastTs = now;
+    if (p.totalW > p.peakW) p.peakW = p.totalW;
+    if (p.bedDuty >= 0.85 && S.bed.tgt > S.bed.cur + 1) {
+      p.rateSamples.push({ t: now, c: S.bed.cur });
+      if (p.rateSamples.length > 10) p.rateSamples.shift();
+      if (p.rateSamples.length >= 2) {
+        const f = p.rateSamples[0], l = p.rateSamples[p.rateSamples.length - 1];
+        const mins = (l.t - f.t) / 60000;
+        if (mins >= 0.08) p.heatRateCpm = (l.c - f.c) / mins;
+      }
+    } else {
+      p.rateSamples = [];
+    }
+  } else {
+    p.lastTs = 0;
+  }
+  renderPowerUI();
+}
+function renderPowerUI() {
+  const p = S.pwr, cfg = p.cfg;
+  const pct = Math.min(120, (p.totalW / cfg.psuW) * 100);
+  const amps = p.totalW / 24;
+  document.getElementById('pwrLive').textContent = Math.round(p.totalW) + ' W';
+  document.getElementById('pwrAmps').textContent = amps.toFixed(2) + ' A @ 24V · ' + cfg.psuW + 'W max';
+  document.getElementById('psuPctTag').textContent = pct.toFixed(0) + '%';
+
+  const tag = document.getElementById('psuTag');
+  const fill = document.getElementById('psuFill');
+  fill.style.width = Math.min(100, pct).toFixed(1) + '%';
+  if (pct >= 92) { tag.textContent = 'Near PSU limit'; tag.className = 'tag hot'; fill.style.background = 'var(--bad)'; }
+  else if (pct >= 80) { tag.textContent = 'High load'; tag.className = 'tag hot'; fill.style.background = 'var(--warn)'; }
+  else { tag.textContent = 'Safe headroom'; tag.className = 'tag ok'; fill.style.background = 'var(--pri)'; }
+
+  document.getElementById('pwrHeaters').textContent = Math.round(p.hotEst) + ' + ' + Math.round(p.bedEst) + ' W';
+  document.getElementById('pwrDutyTag').textContent = '@ ' + Math.round(p.hotDuty * 100) + '% · B@ ' + Math.round(p.bedDuty * 100) + '%';
+  document.getElementById('pwrHeaterSub').textContent = 'Hotend ' + cfg.hotW + 'W · Bed ' + cfg.bedW + 'W';
+
+  const m = Math.floor(p.activeSec / 60), s = Math.floor(p.activeSec % 60);
+  const bdt = (p.energyWh / 1000) * cfg.rate;
+  document.getElementById('pwrWh').textContent = p.energyWh.toFixed(1) + ' Wh';
+  document.getElementById('pwrCost').textContent = bdt.toFixed(2) + ' BDT · Active ' + m + 'm ' + String(s).padStart(2, '0') + 's';
+  document.getElementById('pwrActiveTag').textContent = (S.hot.tgt > 0 || S.bed.tgt > 0 || p.hotDuty > 0 || p.bedDuty > 0) ? 'Collecting' : 'Idle';
+
+  const avgW = p.activeSec > 1 ? (p.energyWh * 3600 / p.activeSec) : 0;
+  document.getElementById('pwrPeak').textContent = Math.round(p.peakW) + ' W';
+  document.getElementById('pwrAvg').textContent = 'Avg ' + Math.round(avgW) + ' W during heating';
+  document.getElementById('pwrRateTag').textContent = p.heatRateCpm !== null ? ('+' + p.heatRateCpm.toFixed(1) + ' °C/m') : '-- °C/m';
+  document.getElementById('psuSafeW').textContent = Math.round(cfg.psuW * 0.8);
+  document.getElementById('psuLoadTxt').textContent = Math.round(p.totalW) + ' / ' + cfg.psuW + ' W';
+}
+
 /* Polling */
 setInterval(() => { if (S.ws && S.ws.readyState === 1) sendG('M105'); }, 3500);
 setInterval(() => { if (S.ws && S.ws.readyState === 1 && S.print.active) sendG('M27;M31;M73'); }, 4000);
 
+window.addEventListener('resize', () => { drawChart(); if (S.mesh) drawMesh(); });
 connectWS();
 drawChart();
+renderPowerUI();
 </script>
 </body>
 </html>

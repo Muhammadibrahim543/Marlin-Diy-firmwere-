@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material3.AlertDialog
@@ -259,6 +260,81 @@ fun HomeScreen(
                 ClayButton(text = "Apply Flow", onClick = { vm.setFlowPct(flowSlider.roundToInt()) }, compact = true, modifier = Modifier.weight(1f))
                 ClayButton(text = "Apply Fan", onClick = { vm.setFanPct(fanSlider.roundToInt()) }, compact = true, modifier = Modifier.weight(1f))
             }
+        }
+
+        // Power & Energy Monitor (24V 10A + @/B@ PID PWM)
+        ClayCard {
+            val psuPct = ((state.liveWatts / state.psuMaxW.coerceAtLeast(1)) * 100f).coerceIn(0f, 120f)
+            val amps = state.liveWatts / 24f
+            val costBdt = (state.sessionWh / 1000f) * state.tariffBdt
+            val statusColor = when {
+                psuPct >= 92f -> clay.crimson
+                psuPct >= 80f -> clay.amber
+                else -> clay.sage
+            }
+            val statusText = when {
+                psuPct >= 92f -> "Near PSU limit"
+                psuPct >= 80f -> "High load"
+                else -> "Safe headroom"
+            }
+
+            SectionHeader(
+                title = "Power & Energy (24V 10A)",
+                icon = Icons.Rounded.Bolt,
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(statusText, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = statusColor)
+                        ClayButton(text = "Reset", onClick = vm::resetPowerSession, compact = true)
+                    }
+                }
+            )
+            Spacer(Modifier.height(10.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ClayWell(modifier = Modifier.weight(1f), radius = 14.dp, padding = 10.dp) {
+                    Column {
+                        Text("Estimated draw", fontSize = 12.sp, color = clay.ink2)
+                        Text("${state.liveWatts.roundToInt()} W", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = clay.ink)
+                        Text(String.format(Locale.US, "%.2f A · %.0f%%", amps, psuPct), fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
+                    }
+                }
+                ClayWell(modifier = Modifier.weight(1f), radius = 14.dp, padding = 10.dp) {
+                    Column {
+                        Text("PID heaters", fontSize = 12.sp, color = clay.ink2)
+                        Text("${state.liveHotW.roundToInt()} + ${state.liveBedW.roundToInt()} W", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = clay.primary)
+                        Text("@ ${state.hotendPwmPct}% · B@ ${state.bedPwmPct}%", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ClayWell(modifier = Modifier.weight(1f), radius = 14.dp, padding = 10.dp) {
+                    Column {
+                        Text("Session energy", fontSize = 12.sp, color = clay.ink2)
+                        Text(String.format(Locale.US, "%.1f Wh", state.sessionWh), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = clay.ink)
+                        Text(String.format(Locale.US, "%.2f BDT · Peak %d W", costBdt, state.peakWatts.roundToInt()), fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(clay.well)
+                    .border(1.dp, clay.hairline, RoundedCornerShape(99.dp))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth((psuPct / 100f).coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(statusColor)
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("${state.liveWatts.roundToInt()} / ${state.psuMaxW} W (80% continuous safe = ${(state.psuMaxW * 0.8f).roundToInt()} W)", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
         }
         Spacer(Modifier.height(8.dp))
     }
