@@ -30,7 +30,12 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
             psuMaxW = prefs.getInt("pwr_psu", 240),
             hotendMaxW = prefs.getInt("pwr_hot", 40),
             bedMaxW = prefs.getInt("pwr_bed", 144),
-            baseSysW = prefs.getInt("pwr_base", 22),
+            motorsMoveW = prefs.getInt("pwr_mot_m", 24),
+            motorsHoldW = prefs.getInt("pwr_mot_h", 11),
+            partFanMaxW = prefs.getFloat("pwr_pfan", 3.0f),
+            hotendFanMaxW = prefs.getFloat("pwr_hfan", 2.4f),
+            logicBoardW = prefs.getFloat("pwr_logic", 5.5f),
+            psuEfficiencyPct = prefs.getInt("pwr_eff", 85),
             tariffBdt = prefs.getFloat("pwr_rate", 8.5f)
         )
     )
@@ -41,6 +46,11 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
     private var meshCollecting = false
     private val meshBuffer = mutableListOf<List<Float>>()
     private var lastPowerSampleMs = 0L
+    private var movingUntilMs = 0L
+    private var lastMotionMs = 0L
+    private var posInitialized = false
+    private var hotDutyLast = 0f
+    private var bedDutyLast = 0f
 
     private val tempRegex = Regex("""T:(-?\d+(?:\.\d+)?)\s*/(-?\d+(?:\.\d+)?).*?B:(-?\d+(?:\.\d+)?)\s*/(-?\d+(?:\.\d+)?)""")
     private val atPwmRegex = Regex("""(?:^|\s)@:(\d+)""")
@@ -126,42 +136,14 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
             val nowMs = System.currentTimeMillis()
             _state.update { st ->
                 val nextHist = (st.tempHistory + TempPoint(hc, ht, bc, bt)).takeLast(72)
-                val hotDuty = if (atVal != null) (atVal / 127f).coerceIn(0f, 1f) else if (ht > 0f && hc < ht - 1f) 1f else 0f
-                val bedDuty = if (batVal != null) (batVal / 127f).coerceIn(0f, 1f) else if (bt > 0f && bc < bt - 1f) 1f else 0f
-                val hotW = st.hotendMaxW * hotDuty
-                val bedW = st.bedMaxW * bedDuty
-                val fanW = (st.fanPct / 100f) * 3f
-                val totalW = st.baseSysW + fanW + hotW + bedW
-                val heating = (ht > 0f || bt > 0f || hotDuty > 0f || bedDuty > 0f)
-                var nextWh = st.sessionWh
-                var nextSec = st.sessionActiveSec
-                var nextPeak = st.peakWatts
-                if (heating) {
-                    if (lastPowerSampleMs > 0L) {
-                        val dtSec = ((nowMs - lastPowerSampleMs) / 1000f).coerceIn(0.2f, 15f)
-                        nextWh += totalW * (dtSec / 3600f)
-                        nextSec += dtSec.toLong().coerceAtLeast(1L)
-                    }
-                    lastPowerSampleMs = nowMs
-                    if (totalW > nextPeak) nextPeak = totalW
-                } else {
-                    lastPowerSampleMs = 0L
-                }
-                st.copy(
-                    hotendCur = hc,
-                    hotendTgt = ht,
-                    bedCur = bc,
-                    bedTgt = bt,
-                    tempHistory = nextHist,
-                    hotendPwmPct = (hotDuty * 100f).toInt(),
-                    bedPwmPct = (bedDuty * 100f).toInt(),
-                    liveWatts = totalW,
-                    liveHotW = hotW,
-                    liveBedW = bedW,
-                    peakWatts = nextPeak,
-                    sessionWh = nextWh,
-                    sessionActiveSec = nextSec
+                hotDutyLast = if (atVal != null) (atVal / 127f).coerceIn(0f, 1f) else if (ht > 0f && hc < ht - 1f) 1f else 0f
+                bedDutyLast = if (batVal != null) (batVal / 127f).coerceIn(0f, 1f) else if (bt > 0f && bc < bt - 1f) 1f else 0f
+                val updated = computePowerState(
+                    st.copy(hotendCur = hc, hotendTgt = ht, bedCur = bc, bedTgt = bt, tempHistory = nextHist),
+                    nowMs = nowMs,
+                    integrateEnergy = true
                 )
+                updated
             }
             appendConsole(line, ConsoleEntry.Kind.TEMP)
             return
@@ -172,12 +154,20 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
 
         val pm = posRegex.find(line)
         if (pm != null && !line.contains("M851")) {
-            _state.update {
-                it.copy(
-                    posX = pm.groupValues[1].toFloatOrNull() ?: it.posX,
-                    posY = pm.groupValues[2].toFloatOrNull() ?: it.posY,
-                    posZ = pm.groupValues[3].toFloatOrNull() ?: it.posZ
-                )
+            val nx = pm.groupValues[1].toFloatOrNull()
+            val ny = pm.groupValues[2].toFloatOrNull()
+            val nz = pm.groupValues[3].toFloatOrNull()
+            val nowMs = System.currentTimeMillis()
+            _state.update { st ->
+                val rx = nx ?: st.posX
+                val ry = ny ?: st.posY
+                val rz = nz ?: st.posZ
+                if (posInitialized && (kotlin.math.abs(rx - st.posX) > 0.05f || kotlin.math.abs(ry - st.posY) > 0.05f || kotlin.math.abs(rz - st.posZ) > 0.05f)) {
+                    movingUntilMs = nowMs + 6000L
+                    lastMotionMs = nowMs
+                }
+                posInitialized = true
+                computePowerState(st.copy(posX = rx, posY = ry, posZ = rz), nowMs, integrateEnergy = false)
             }
         }
 
@@ -258,7 +248,10 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
     fun sendCommand(cmd: String, quiet: Boolean = false) {
         val clean = cmd.trim()
         if (clean.isEmpty()) return
-        if (!quiet) appendConsole("> $clean", ConsoleEntry.Kind.TX)
+        if (!quiet) {
+            appendConsole("> $clean", ConsoleEntry.Kind.TX)
+            trackCommandForPower(clean)
+        }
         val ip = _state.value.printerIp.trim()
         viewModelScope.launch {
             val res = client.sendCommand(ip, clean)
@@ -479,27 +472,170 @@ class PrinterViewModel(app: Application) : AndroidViewModel(app) {
 
     fun resetPowerSession() {
         lastPowerSampleMs = 0L
-        _state.update { it.copy(peakWatts = 0f, sessionWh = 0f, sessionActiveSec = 0L) }
+        _state.update { computePowerState(it.copy(peakWatts = 0f, sessionWh = 0f, sessionActiveSec = 0L), System.currentTimeMillis(), false) }
         showToast("Session energy reset")
     }
 
-    fun updatePowerConfig(psuW: Int, hotW: Int, bedW: Int, baseW: Int, tariff: Float) {
+    fun updatePowerConfig(
+        psuW: Int,
+        hotW: Int,
+        bedW: Int,
+        motMoveW: Int,
+        motHoldW: Int,
+        partFanW: Float,
+        hotFanW: Float,
+        logicW: Float,
+        effPct: Int,
+        tariff: Float
+    ) {
         val cPsu = psuW.coerceAtLeast(50)
         val cHot = hotW.coerceAtLeast(10)
         val cBed = bedW.coerceAtLeast(20)
-        val cBase = baseW.coerceAtLeast(0)
+        val cMotM = motMoveW.coerceAtLeast(0)
+        val cMotH = motHoldW.coerceAtLeast(0)
+        val cPFan = partFanW.coerceAtLeast(0f)
+        val cHFan = hotFanW.coerceAtLeast(0f)
+        val cLogic = logicW.coerceAtLeast(0f)
+        val cEff = effPct.coerceIn(50, 99)
         val cRate = tariff.coerceAtLeast(0f)
         prefs.edit()
             .putInt("pwr_psu", cPsu)
             .putInt("pwr_hot", cHot)
             .putInt("pwr_bed", cBed)
-            .putInt("pwr_base", cBase)
+            .putInt("pwr_mot_m", cMotM)
+            .putInt("pwr_mot_h", cMotH)
+            .putFloat("pwr_pfan", cPFan)
+            .putFloat("pwr_hfan", cHFan)
+            .putFloat("pwr_logic", cLogic)
+            .putInt("pwr_eff", cEff)
             .putFloat("pwr_rate", cRate)
             .apply()
-        _state.update {
-            it.copy(psuMaxW = cPsu, hotendMaxW = cHot, bedMaxW = cBed, baseSysW = cBase, tariffBdt = cRate)
+        _state.update { st ->
+            computePowerState(
+                st.copy(
+                    psuMaxW = cPsu,
+                    hotendMaxW = cHot,
+                    bedMaxW = cBed,
+                    motorsMoveW = cMotM,
+                    motorsHoldW = cMotH,
+                    partFanMaxW = cPFan,
+                    hotendFanMaxW = cHFan,
+                    logicBoardW = cLogic,
+                    psuEfficiencyPct = cEff,
+                    tariffBdt = cRate
+                ),
+                System.currentTimeMillis(),
+                false
+            )
         }
         showToast("Power calibration saved")
+    }
+
+    private fun trackCommandForPower(cmd: String) {
+        val nowMs = System.currentTimeMillis()
+        cmd.split(';', '\r', '\n').map { it.trim().uppercase(Locale.US) }.filter { it.isNotEmpty() }.forEach { u ->
+            when {
+                u.startsWith("M84") || u.startsWith("M18") || u.startsWith("M112") -> {
+                    movingUntilMs = 0L
+                    lastMotionMs = 0L
+                }
+                u.startsWith("G29") -> {
+                    movingUntilMs = nowMs + 45000L
+                    lastMotionMs = nowMs
+                }
+                u.startsWith("G28") -> {
+                    movingUntilMs = nowMs + 12000L
+                    lastMotionMs = nowMs
+                }
+                u.startsWith("G0") || u.startsWith("G1") || u.startsWith("M701") || u.startsWith("M702") -> {
+                    movingUntilMs = nowMs + 6000L
+                    lastMotionMs = nowMs
+                }
+                u.startsWith("M25") -> {
+                    movingUntilMs = 0L
+                    lastMotionMs = nowMs
+                    _state.update { it.copy(isPaused = true) }
+                }
+                u.startsWith("M24") -> {
+                    lastMotionMs = nowMs
+                    _state.update { it.copy(isPaused = false) }
+                }
+                u.startsWith("M107") -> {
+                    _state.update { it.copy(fanPct = 0) }
+                }
+                u.startsWith("M106") -> {
+                    val sVal = Regex("""S(\d+)""").find(u)?.groupValues?.get(1)?.toIntOrNull() ?: 255
+                    _state.update { it.copy(fanPct = ((sVal.coerceIn(0, 255) / 255f) * 100f).toInt()) }
+                }
+                u.startsWith("M220") -> {
+                    val sVal = Regex("""S(\d+)""").find(u)?.groupValues?.get(1)?.toIntOrNull()
+                    if (sVal != null) _state.update { it.copy(speedPct = sVal.coerceIn(25, 200)) }
+                }
+            }
+        }
+        _state.update { computePowerState(it, nowMs, integrateEnergy = false) }
+    }
+
+    private fun computePowerState(st: PrinterUiState, nowMs: Long, integrateEnergy: Boolean): PrinterUiState {
+        val motState = when {
+            st.isPrinting && !st.isPaused -> {
+                lastMotionMs = nowMs
+                "Moving"
+            }
+            nowMs < movingUntilMs -> "Moving"
+            lastMotionMs > 0L && (nowMs - lastMotionMs) < 120_000L -> "Hold"
+            else -> "Off"
+        }
+        val spdFactor = (st.speedPct / 100f).coerceIn(0.5f, 1.5f)
+        val motW = when (motState) {
+            "Moving" -> st.motorsHoldW + (st.motorsMoveW - st.motorsHoldW) * spdFactor
+            "Hold" -> st.motorsHoldW.toFloat()
+            else -> 0f
+        }
+        val autoFanOn = st.hotendCur >= 50f
+        val hotFanW = if (autoFanOn) st.hotendFanMaxW * 0.5f else 0f
+        val partFanW = st.partFanMaxW * (st.fanPct / 100f)
+        val fanW = hotFanW + partFanW
+
+        val hotW = st.hotendMaxW * hotDutyLast
+        val bedW = st.bedMaxW * bedDutyLast
+        val totalDcW = st.logicBoardW + hotW + bedW + motW + fanW
+        val wallW = totalDcW / (st.psuEfficiencyPct / 100f)
+
+        val anyActive = st.hotendTgt > 0f || st.bedTgt > 0f || hotDutyLast > 0f || bedDutyLast > 0f ||
+            motState != "Off" || fanW > 0.1f || st.isPrinting
+
+        var nextWh = st.sessionWh
+        var nextSec = st.sessionActiveSec
+        var nextPeak = st.peakWatts
+        if (integrateEnergy) {
+            if (anyActive) {
+                if (lastPowerSampleMs > 0L) {
+                    val dtSec = ((nowMs - lastPowerSampleMs) / 1000f).coerceIn(0.2f, 15f)
+                    nextWh += wallW * (dtSec / 3600f)
+                    nextSec += dtSec.toLong().coerceAtLeast(1L)
+                }
+                lastPowerSampleMs = nowMs
+                if (totalDcW > nextPeak) nextPeak = totalDcW
+            } else {
+                lastPowerSampleMs = 0L
+            }
+        }
+        return st.copy(
+            hotendPwmPct = (hotDutyLast * 100f).toInt(),
+            bedPwmPct = (bedDutyLast * 100f).toInt(),
+            motorPowerState = motState,
+            liveWatts = totalDcW,
+            liveWallWatts = wallW,
+            liveHotW = hotW,
+            liveBedW = bedW,
+            liveMotorW = motW,
+            liveFanW = fanW,
+            hotendAutoFanOn = autoFanOn,
+            peakWatts = nextPeak,
+            sessionWh = nextWh,
+            sessionActiveSec = nextSec
+        )
     }
 
     fun clearConsole() {

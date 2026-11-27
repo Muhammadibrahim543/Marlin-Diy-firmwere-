@@ -53,7 +53,12 @@ fun SettingsScreen(
     var psuInput by remember(state.psuMaxW) { mutableStateOf(state.psuMaxW.toString()) }
     var hotInput by remember(state.hotendMaxW) { mutableStateOf(state.hotendMaxW.toString()) }
     var bedInput by remember(state.bedMaxW) { mutableStateOf(state.bedMaxW.toString()) }
-    var baseInput by remember(state.baseSysW) { mutableStateOf(state.baseSysW.toString()) }
+    var motMoveInput by remember(state.motorsMoveW) { mutableStateOf(state.motorsMoveW.toString()) }
+    var motHoldInput by remember(state.motorsHoldW) { mutableStateOf(state.motorsHoldW.toString()) }
+    var partFanInput by remember(state.partFanMaxW) { mutableStateOf(state.partFanMaxW.toString()) }
+    var hotFanInput by remember(state.hotendFanMaxW) { mutableStateOf(state.hotendFanMaxW.toString()) }
+    var baseInput by remember(state.logicBoardW) { mutableStateOf(state.logicBoardW.toString()) }
+    var effInput by remember(state.psuEfficiencyPct) { mutableStateOf(state.psuEfficiencyPct.toString()) }
     var tariffInput by remember(state.tariffBdt) { mutableStateOf(state.tariffBdt.toString()) }
     var confirmRestart by remember { mutableStateOf(false) }
 
@@ -143,23 +148,54 @@ fun SettingsScreen(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("System (W)", fontSize = 11.5.sp, color = clay.ink2)
-                    ClayTextField(value = baseInput, onValueChange = { baseInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                    Text("Mot Move (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = motMoveInput, onValueChange = { motMoveInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("BDT/kWh", fontSize = 11.5.sp, color = clay.ink2)
+                    Text("Mot Hold (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = motHoldInput, onValueChange = { motHoldInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Part Fan (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = partFanInput, onValueChange = { partFanInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Hotend Fan", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = hotFanInput, onValueChange = { hotFanInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Board (W)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = baseInput, onValueChange = { baseInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("PSU Eff (%)", fontSize = 11.5.sp, color = clay.ink2)
+                    ClayTextField(value = effInput, onValueChange = { effInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text("Tariff (BDT/kWh)", fontSize = 11.5.sp, color = clay.ink2)
                     ClayTextField(value = tariffInput, onValueChange = { tariffInput = it }, monospace = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 }
                 ClayButton(
-                    text = "Save",
+                    text = "Save Calibration",
                     onClick = {
                         vm.updatePowerConfig(
                             psuInput.toIntOrNull() ?: 240,
                             hotInput.toIntOrNull() ?: 40,
                             bedInput.toIntOrNull() ?: 144,
-                            baseInput.toIntOrNull() ?: 22,
+                            motMoveInput.toIntOrNull() ?: 24,
+                            motHoldInput.toIntOrNull() ?: 11,
+                            partFanInput.toFloatOrNull() ?: 3.0f,
+                            hotFanInput.toFloatOrNull() ?: 2.4f,
+                            baseInput.toFloatOrNull() ?: 5.5f,
+                            effInput.toIntOrNull() ?: 85,
                             tariffInput.toFloatOrNull() ?: 8.5f
                         )
                     },

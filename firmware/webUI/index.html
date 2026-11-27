@@ -410,24 +410,24 @@ html.dark .drop{border-color:rgba(240,236,228,.16)}
 
         <div class="stats4">
           <div class="stat">
-            <div class="stat-k"><span>Estimated draw</span><span class="tag" id="psuPctTag">9%</span></div>
-            <div class="stat-v mono" id="pwrLive">22 W</div>
-            <div class="stat-s mono" id="pwrAmps">0.92 A @ 24V · 240W max</div>
+            <div class="stat-k"><span>Estimated draw</span><span class="tag" id="psuPctTag">2%</span></div>
+            <div class="stat-v mono" id="pwrLive">6 W</div>
+            <div class="stat-s mono" id="pwrAmps">0.23 A @ 24V · Wall ~6 W</div>
           </div>
           <div class="stat">
-            <div class="stat-k"><span>Heater PID split</span><span class="tag hot" id="pwrDutyTag">@ 0% · B@ 0%</span></div>
+            <div class="stat-k"><span>Heaters (PID)</span><span class="tag hot" id="pwrDutyTag">@ 0% · B@ 0%</span></div>
             <div class="stat-v mono" id="pwrHeaters">0 + 0 W</div>
             <div class="stat-s mono" id="pwrHeaterSub">Hotend 40W · Bed 144W</div>
           </div>
           <div class="stat">
-            <div class="stat-k"><span>Session energy</span><span class="tag" id="pwrActiveTag">Idle</span></div>
-            <div class="stat-v mono" id="pwrWh">0.0 Wh</div>
-            <div class="stat-s mono" id="pwrCost">0.00 BDT · Active 0m 00s</div>
+            <div class="stat-k"><span>Motors & fans</span><span class="tag" id="pwrMotTag">Motors off</span></div>
+            <div class="stat-v mono" id="pwrAux">5.5 W</div>
+            <div class="stat-s mono" id="pwrAuxSub">Mot 0W · Fan 0.0W · Board 5.5W</div>
           </div>
           <div class="stat">
-            <div class="stat-k"><span>Peak & heat rate</span><span class="tag bed" id="pwrRateTag">-- °C/m</span></div>
-            <div class="stat-v mono" id="pwrPeak">0 W</div>
-            <div class="stat-s mono" id="pwrAvg">Avg 0 W during heating</div>
+            <div class="stat-k"><span>Session energy (AC)</span><span class="tag" id="pwrActiveTag">Idle</span></div>
+            <div class="stat-v mono" id="pwrWh">0.0 Wh</div>
+            <div class="stat-s mono" id="pwrCost">0.00 BDT · Peak 0 W · Avg 0 W</div>
           </div>
         </div>
 
@@ -436,8 +436,8 @@ html.dark .drop{border-color:rgba(240,236,228,.16)}
           <div class="psu-mark" title="80% continuous safe limit (192W)"></div>
         </div>
         <div class="meta-row mono" style="margin-bottom:0">
-          <span>24V 10A PSU (80% safe = <span id="psuSafeW">192</span> W)</span>
-          <span id="psuLoadTxt">22 / 240 W</span>
+          <span>24V 10A PSU (80% safe = <span id="psuSafeW">192</span> W) · <span id="pwrRateTag">Heat rate --</span></span>
+          <span id="psuLoadTxt">6 / 240 W DC · Active 0m 00s</span>
         </div>
 
         <div id="pwrCfgBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
@@ -445,8 +445,13 @@ html.dark .drop{border-color:rgba(240,236,228,.16)}
             <label class="fld">PSU (W)<input class="inp inp-sm" id="cfgPsuW" type="number" value="240"></label>
             <label class="fld">Hotend (W)<input class="inp inp-sm" id="cfgHotW" type="number" value="40"></label>
             <label class="fld">MK2B Bed (W)<input class="inp inp-sm" id="cfgBedW" type="number" value="144"></label>
-            <label class="fld">System (W)<input class="inp inp-sm" id="cfgBaseW" type="number" value="22"></label>
-            <label class="fld">Tariff (BDT/kWh)<input class="inp inp-sm" id="cfgRate" type="number" step="0.1" value="8.5"></label>
+            <label class="fld">Motors Move (W)<input class="inp inp-sm" id="cfgMotM" type="number" value="24"></label>
+            <label class="fld">Motors Hold (W)<input class="inp inp-sm" id="cfgMotH" type="number" value="11"></label>
+            <label class="fld">Part Fan (W)<input class="inp inp-sm" id="cfgPFan" type="number" step="0.1" value="3.0"></label>
+            <label class="fld">Hotend Fan (W)<input class="inp inp-sm" id="cfgHFan" type="number" step="0.1" value="2.4"></label>
+            <label class="fld">Board/LCD (W)<input class="inp inp-sm" id="cfgBaseW" type="number" step="0.5" value="5.5"></label>
+            <label class="fld">PSU Eff (%)<input class="inp inp-sm" id="cfgEff" type="number" value="85"></label>
+            <label class="fld">BDT/kWh<input class="inp inp-sm" id="cfgRate" type="number" step="0.1" value="8.5"></label>
             <button class="btn btn-sm btn-pri" style="align-self:flex-end" onclick="savePwrCfg()">Save</button>
           </div>
         </div>
@@ -867,17 +872,19 @@ const S = {
   mesh: null, rotX: 0.58, rotZ: -0.62,
   sdFiles: [], sdSort: 'newest',
   print: { active: false, paused: false, file: '', pct: 0, elapsed: 0, left: -1, lastElapsed: '', lastLeft: '' },
-  cmdHist: [], cmdIdx: -1, babyTot: 0,
+  cmdHist: [], cmdIdx: -1, babyTot: 0, speedPct: 100,
   pwr: {
     cfg: (() => {
+      const def = { psuW: 240, hotW: 40, bedW: 144, motMoveW: 24, motHoldW: 11, partFanW: 3.0, hotFanW: 2.4, logicW: 5.5, eff: 85, rate: 8.5 };
       try {
-        const j = JSON.parse(localStorage.getItem('tb_pwr_cfg') || '{}');
-        return { psuW: j.psuW || 240, hotW: j.hotW || 40, bedW: j.bedW || 144, baseW: j.baseW || 22, rate: j.rate || 8.5 };
-      } catch (e) { return { psuW: 240, hotW: 40, bedW: 144, baseW: 22, rate: 8.5 }; }
+        const j = JSON.parse(localStorage.getItem('tb_pwr_cfg_v2') || '{}');
+        return Object.assign(def, j);
+      } catch (e) { return def; }
     })(),
-    hotDuty: 0, bedDuty: 0, totalW: 22, hotEst: 0, bedEst: 0,
+    hotDuty: 0, bedDuty: 0, totalDcW: 5.5, totalWallW: 6.5, hotEst: 0, bedEst: 0,
+    motState: 'off', motEst: 0, fanEst: 0, hotFanOn: false, movingUntil: 0, lastMotionTs: 0,
     peakW: 0, energyWh: 0, activeSec: 0, lastTs: 0,
-    rateSamples: [], heatRateCpm: null
+    rateSamples: [], heatRateCpm: null, posInit: false
   }
 };
 let sdCurPath = '/';
@@ -996,7 +1003,14 @@ function parseLine(s) {
   // Coordinates
   const pm = s.match(/X:(-?\d+\.\d+)\s+Y:(-?\d+\.\d+)\s+Z:(-?\d+\.\d+)/);
   if (pm && !s.includes('M851')) {
-    S.pos = { x: parseFloat(pm[1]), y: parseFloat(pm[2]), z: parseFloat(pm[3]) };
+    const nx = parseFloat(pm[1]), ny = parseFloat(pm[2]), nz = parseFloat(pm[3]);
+    if (S.pwr.posInit && (Math.abs(nx - S.pos.x) > 0.05 || Math.abs(ny - S.pos.y) > 0.05 || Math.abs(nz - S.pos.z) > 0.05)) {
+      const now = Date.now();
+      S.pwr.movingUntil = now + 6000;
+      S.pwr.lastMotionTs = now;
+    }
+    S.pwr.posInit = true;
+    S.pos = { x: nx, y: ny, z: nz };
     document.getElementById('cx').textContent = S.pos.x.toFixed(1);
     document.getElementById('cy').textContent = S.pos.y.toFixed(1);
     document.getElementById('cz').textContent = S.pos.z.toFixed(2);
@@ -1076,11 +1090,46 @@ function logTerm(txt, cls='') {
 }
 
 /* Commands */
+function trackCmdForPower(line) {
+  const u = line.toUpperCase();
+  const now = Date.now();
+  if (/^(M84|M18|M112)\b/.test(u)) {
+    S.pwr.movingUntil = 0; S.pwr.lastMotionTs = 0; S.pwr.motState = 'off';
+  } else if (/^(G0|G1|G28|G29|M701|M702)\b/.test(u)) {
+    S.pwr.movingUntil = now + (u.startsWith('G29') ? 45000 : u.startsWith('G28') ? 12000 : 6000);
+    S.pwr.lastMotionTs = now;
+  } else if (/^M25\b/.test(u)) {
+    S.print.paused = true; S.pwr.movingUntil = 0; S.pwr.lastMotionTs = now;
+  } else if (/^M24\b/.test(u)) {
+    S.print.paused = false; S.pwr.lastMotionTs = now;
+  } else if (/^M107\b/.test(u)) {
+    S.fan = 0;
+    document.getElementById('fanVal').textContent = '0%';
+    document.getElementById('fantag').textContent = '0%';
+    document.getElementById('fanPwm').textContent = 'PWM 0';
+    document.getElementById('slFan').value = 0;
+    document.getElementById('inFan').value = 0;
+  } else if (/^M106\b/.test(u)) {
+    const sm = u.match(/S(\d+)/);
+    const pwm = sm ? Math.min(255, parseInt(sm[1], 10)) : 255;
+    S.fan = Math.round((pwm / 255) * 100);
+    document.getElementById('fanVal').textContent = S.fan + '%';
+    document.getElementById('fantag').textContent = S.fan + '%';
+    document.getElementById('fanPwm').textContent = 'PWM ' + pwm;
+    document.getElementById('slFan').value = S.fan;
+    document.getElementById('inFan').value = S.fan;
+  } else if (/^M220\b/.test(u)) {
+    const sm = u.match(/S(\d+)/);
+    if (sm) S.speedPct = Math.max(25, Math.min(200, parseInt(sm[1], 10)));
+  }
+  recalcPowerNow();
+}
+
 async function sendG(cmd) {
   if (!cmd) return;
   const payload = cmd.split(/[\r\n;]+/).map(s => s.trim()).filter(Boolean).join('\n');
   if (!payload) return;
-  payload.split('\n').forEach(line => logTerm('> ' + line, 'tx'));
+  payload.split('\n').forEach(line => { logTerm('> ' + line, 'tx'); trackCmdForPower(line); });
   try {
     const r = await fetch(BASE + '/command?commandText=' + encodeURIComponent(payload));
     const txt = await r.text();
@@ -1105,15 +1154,18 @@ function setTemp(kind) {
 }
 function onSl(k, v, cmd) {
   document.getElementById('in' + k).value = v;
+  if (k === 'Spd') { S.speedPct = parseInt(v, 10) || 100; recalcPowerNow(); }
   clearTimeout(slTimers[k]);
   slTimers[k] = setTimeout(() => sendG(cmd + v), 180);
 }
 function onFanSl(v) {
   document.getElementById('inFan').value = v;
-  const pwm = Math.round((parseInt(v, 10) || 0) * 255 / 100);
-  document.getElementById('fanVal').textContent = v + '%';
-  document.getElementById('fantag').textContent = v + '%';
+  S.fan = Math.max(0, Math.min(100, parseInt(v, 10) || 0));
+  const pwm = Math.round(S.fan * 255 / 100);
+  document.getElementById('fanVal').textContent = S.fan + '%';
+  document.getElementById('fantag').textContent = S.fan + '%';
   document.getElementById('fanPwm').textContent = 'PWM ' + pwm;
+  recalcPowerNow();
   clearTimeout(slTimers.fan);
   slTimers.fan = setTimeout(() => sendG('M106 S' + pwm), 180);
 }
@@ -1542,17 +1594,23 @@ function uploadFW(file) {
   xhr.send(fd);
 }
 
-/* Power & Energy Estimation (24V 10A + @/B@ PID PWM) */
+/* Power & Energy Estimation (24V 10A: Heaters + Motors + Fans + Board + AC Wall) */
 function togglePwrCfg() {
   const b = document.getElementById('pwrCfgBox');
   const open = b.style.display === 'none';
   b.style.display = open ? 'block' : 'none';
   if (open) {
-    document.getElementById('cfgPsuW').value = S.pwr.cfg.psuW;
-    document.getElementById('cfgHotW').value = S.pwr.cfg.hotW;
-    document.getElementById('cfgBedW').value = S.pwr.cfg.bedW;
-    document.getElementById('cfgBaseW').value = S.pwr.cfg.baseW;
-    document.getElementById('cfgRate').value = S.pwr.cfg.rate;
+    const c = S.pwr.cfg;
+    document.getElementById('cfgPsuW').value = c.psuW;
+    document.getElementById('cfgHotW').value = c.hotW;
+    document.getElementById('cfgBedW').value = c.bedW;
+    document.getElementById('cfgMotM').value = c.motMoveW;
+    document.getElementById('cfgMotH').value = c.motHoldW;
+    document.getElementById('cfgPFan').value = c.partFanW;
+    document.getElementById('cfgHFan').value = c.hotFanW;
+    document.getElementById('cfgBaseW').value = c.logicW;
+    document.getElementById('cfgEff').value = c.eff;
+    document.getElementById('cfgRate').value = c.rate;
   }
 }
 function savePwrCfg() {
@@ -1560,41 +1618,70 @@ function savePwrCfg() {
     psuW: Math.max(50, parseFloat(g('cfgPsuW')) || 240),
     hotW: Math.max(10, parseFloat(g('cfgHotW')) || 40),
     bedW: Math.max(20, parseFloat(g('cfgBedW')) || 144),
-    baseW: Math.max(0, parseFloat(g('cfgBaseW')) || 22),
+    motMoveW: Math.max(0, parseFloat(g('cfgMotM')) || 24),
+    motHoldW: Math.max(0, parseFloat(g('cfgMotH')) || 11),
+    partFanW: Math.max(0, parseFloat(g('cfgPFan')) || 3.0),
+    hotFanW: Math.max(0, parseFloat(g('cfgHFan')) || 2.4),
+    logicW: Math.max(0, parseFloat(g('cfgBaseW')) || 5.5),
+    eff: Math.max(50, Math.min(99, parseFloat(g('cfgEff')) || 85)),
     rate: Math.max(0, parseFloat(g('cfgRate')) || 8.5)
   };
-  localStorage.setItem('tb_pwr_cfg', JSON.stringify(S.pwr.cfg));
+  localStorage.setItem('tb_pwr_cfg_v2', JSON.stringify(S.pwr.cfg));
   document.getElementById('pwrCfgBox').style.display = 'none';
-  renderPowerUI();
+  recalcPowerNow();
   toast('Power calibration saved', 'ok');
 }
 function resetPowerSession() {
   S.pwr.peakW = 0; S.pwr.energyWh = 0; S.pwr.activeSec = 0;
   S.pwr.lastTs = 0; S.pwr.rateSamples = []; S.pwr.heatRateCpm = null;
-  renderPowerUI();
+  recalcPowerNow();
   toast('Session energy reset', 'ok');
 }
+function recalcPowerNow() {
+  const p = S.pwr, c = p.cfg, now = Date.now();
+  if (S.print.active && !S.print.paused) {
+    p.motState = 'moving';
+    p.lastMotionTs = now;
+  } else if (now < p.movingUntil) {
+    p.motState = 'moving';
+  } else if (p.lastMotionTs > 0 && (now - p.lastMotionTs) < 120000) {
+    p.motState = 'hold';
+  } else {
+    p.motState = 'off';
+  }
+  const spdFactor = Math.max(0.5, Math.min(1.5, (S.speedPct || 100) / 100));
+  p.motEst = p.motState === 'moving'
+    ? (c.motHoldW + (c.motMoveW - c.motHoldW) * spdFactor)
+    : (p.motState === 'hold' ? c.motHoldW : 0);
+
+  p.hotFanOn = S.hot.cur >= 50;
+  const hotFanW = p.hotFanOn ? (c.hotFanW * 0.5) : 0;
+  const partFanW = c.partFanW * (S.fan / 100);
+  p.fanEst = hotFanW + partFanW;
+
+  p.hotEst = c.hotW * p.hotDuty;
+  p.bedEst = c.bedW * p.bedDuty;
+  p.totalDcW = c.logicW + p.hotEst + p.bedEst + p.motEst + p.fanEst;
+  p.totalWallW = p.totalDcW / (c.eff / 100);
+  renderPowerUI();
+}
 function updatePowerSample(atVal, batVal) {
-  const p = S.pwr, cfg = p.cfg, now = Date.now();
+  const p = S.pwr, now = Date.now();
   if (atVal !== null && !isNaN(atVal)) p.hotDuty = Math.max(0, Math.min(1, atVal / 127));
   else p.hotDuty = (S.hot.tgt > 0 && S.hot.cur < S.hot.tgt - 1) ? 1 : 0;
   if (batVal !== null && !isNaN(batVal)) p.bedDuty = Math.max(0, Math.min(1, batVal / 127));
   else p.bedDuty = (S.bed.tgt > 0 && S.bed.cur < S.bed.tgt - 1) ? 1 : 0;
 
-  p.hotEst = cfg.hotW * p.hotDuty;
-  p.bedEst = cfg.bedW * p.bedDuty;
-  const fanW = (S.fan / 100) * 3;
-  p.totalW = cfg.baseW + fanW + p.hotEst + p.bedEst;
-
-  const heating = (S.hot.tgt > 0 || S.bed.tgt > 0 || p.hotDuty > 0 || p.bedDuty > 0);
-  if (heating) {
+  recalcPowerNow();
+  const active = (S.hot.tgt > 0 || S.bed.tgt > 0 || p.hotDuty > 0 || p.bedDuty > 0 || p.motState !== 'off' || p.fanEst > 0.1 || S.print.active);
+  if (active) {
     if (p.lastTs > 0) {
       const dt = Math.min(15, Math.max(0.2, (now - p.lastTs) / 1000));
       p.activeSec += dt;
-      p.energyWh += p.totalW * (dt / 3600);
+      p.energyWh += p.totalWallW * (dt / 3600);
     }
     p.lastTs = now;
-    if (p.totalW > p.peakW) p.peakW = p.totalW;
+    if (p.totalDcW > p.peakW) p.peakW = p.totalDcW;
     if (p.bedDuty >= 0.85 && S.bed.tgt > S.bed.cur + 1) {
       p.rateSamples.push({ t: now, c: S.bed.cur });
       if (p.rateSamples.length > 10) p.rateSamples.shift();
@@ -1612,11 +1699,11 @@ function updatePowerSample(atVal, batVal) {
   renderPowerUI();
 }
 function renderPowerUI() {
-  const p = S.pwr, cfg = p.cfg;
-  const pct = Math.min(120, (p.totalW / cfg.psuW) * 100);
-  const amps = p.totalW / 24;
-  document.getElementById('pwrLive').textContent = Math.round(p.totalW) + ' W';
-  document.getElementById('pwrAmps').textContent = amps.toFixed(2) + ' A @ 24V · ' + cfg.psuW + 'W max';
+  const p = S.pwr, c = p.cfg;
+  const pct = Math.min(125, (p.totalDcW / c.psuW) * 100);
+  const amps = p.totalDcW / 24;
+  document.getElementById('pwrLive').textContent = p.totalDcW.toFixed(0) + ' W';
+  document.getElementById('pwrAmps').textContent = amps.toFixed(2) + ' A @ 24V · Wall ~' + Math.round(p.totalWallW) + ' W';
   document.getElementById('psuPctTag').textContent = pct.toFixed(0) + '%';
 
   const tag = document.getElementById('psuTag');
@@ -1628,20 +1715,28 @@ function renderPowerUI() {
 
   document.getElementById('pwrHeaters').textContent = Math.round(p.hotEst) + ' + ' + Math.round(p.bedEst) + ' W';
   document.getElementById('pwrDutyTag').textContent = '@ ' + Math.round(p.hotDuty * 100) + '% · B@ ' + Math.round(p.bedDuty * 100) + '%';
-  document.getElementById('pwrHeaterSub').textContent = 'Hotend ' + cfg.hotW + 'W · Bed ' + cfg.bedW + 'W';
+  document.getElementById('pwrHeaterSub').textContent = 'Hotend ' + c.hotW + 'W · Bed ' + c.bedW + 'W';
+
+  const auxTot = p.motEst + p.fanEst + c.logicW;
+  const motLabel = p.motState === 'moving' ? 'Motors moving' : (p.motState === 'hold' ? 'Motors hold' : 'Motors off');
+  const motTag = document.getElementById('pwrMotTag');
+  motTag.textContent = motLabel;
+  motTag.className = 'tag ' + (p.motState === 'moving' ? 'hot' : (p.motState === 'hold' ? 'bed' : ''));
+  document.getElementById('pwrAux').textContent = auxTot.toFixed(1) + ' W';
+  document.getElementById('pwrAuxSub').textContent =
+    'Mot ' + Math.round(p.motEst) + 'W · Fan ' + p.fanEst.toFixed(1) + 'W' + (p.hotFanOn ? ' (E0 50%)' : '') + ' · Board ' + c.logicW + 'W';
 
   const m = Math.floor(p.activeSec / 60), s = Math.floor(p.activeSec % 60);
-  const bdt = (p.energyWh / 1000) * cfg.rate;
+  const bdt = (p.energyWh / 1000) * c.rate;
+  const avgWallW = p.activeSec > 1 ? (p.energyWh * 3600 / p.activeSec) : 0;
   document.getElementById('pwrWh').textContent = p.energyWh.toFixed(1) + ' Wh';
-  document.getElementById('pwrCost').textContent = bdt.toFixed(2) + ' BDT · Active ' + m + 'm ' + String(s).padStart(2, '0') + 's';
-  document.getElementById('pwrActiveTag').textContent = (S.hot.tgt > 0 || S.bed.tgt > 0 || p.hotDuty > 0 || p.bedDuty > 0) ? 'Collecting' : 'Idle';
+  document.getElementById('pwrCost').textContent = bdt.toFixed(2) + ' BDT · Peak ' + Math.round(p.peakW) + 'W · Avg ' + Math.round(avgWallW) + 'W';
+  const isActive = (S.hot.tgt > 0 || S.bed.tgt > 0 || p.hotDuty > 0 || p.bedDuty > 0 || p.motState !== 'off' || p.fanEst > 0.1 || S.print.active);
+  document.getElementById('pwrActiveTag').textContent = isActive ? 'Collecting' : 'Idle';
 
-  const avgW = p.activeSec > 1 ? (p.energyWh * 3600 / p.activeSec) : 0;
-  document.getElementById('pwrPeak').textContent = Math.round(p.peakW) + ' W';
-  document.getElementById('pwrAvg').textContent = 'Avg ' + Math.round(avgW) + ' W during heating';
-  document.getElementById('pwrRateTag').textContent = p.heatRateCpm !== null ? ('+' + p.heatRateCpm.toFixed(1) + ' °C/m') : '-- °C/m';
-  document.getElementById('psuSafeW').textContent = Math.round(cfg.psuW * 0.8);
-  document.getElementById('psuLoadTxt').textContent = Math.round(p.totalW) + ' / ' + cfg.psuW + ' W';
+  document.getElementById('pwrRateTag').textContent = p.heatRateCpm !== null ? ('Heat rate +' + p.heatRateCpm.toFixed(1) + ' °C/m') : 'Heat rate --';
+  document.getElementById('psuSafeW').textContent = Math.round(c.psuW * 0.8);
+  document.getElementById('psuLoadTxt').textContent = Math.round(p.totalDcW) + ' / ' + c.psuW + ' W DC · Active ' + m + 'm ' + String(s).padStart(2, '0') + 's';
 }
 
 /* Polling */

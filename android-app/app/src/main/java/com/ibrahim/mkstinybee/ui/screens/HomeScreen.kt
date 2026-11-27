@@ -262,9 +262,9 @@ fun HomeScreen(
             }
         }
 
-        // Power & Energy Monitor (24V 10A + @/B@ PID PWM)
+        // Power & Energy Monitor (24V 10A: Heaters + Motors + Fans + Board + AC Wall)
         ClayCard {
-            val psuPct = ((state.liveWatts / state.psuMaxW.coerceAtLeast(1)) * 100f).coerceIn(0f, 120f)
+            val psuPct = ((state.liveWatts / state.psuMaxW.coerceAtLeast(1)) * 100f).coerceIn(0f, 125f)
             val amps = state.liveWatts / 24f
             val costBdt = (state.sessionWh / 1000f) * state.tariffBdt
             val statusColor = when {
@@ -295,12 +295,12 @@ fun HomeScreen(
                     Column {
                         Text("Estimated draw", fontSize = 12.sp, color = clay.ink2)
                         Text("${state.liveWatts.roundToInt()} W", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = clay.ink)
-                        Text(String.format(Locale.US, "%.2f A · %.0f%%", amps, psuPct), fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
+                        Text(String.format(Locale.US, "%.2f A · Wall ~%d W", amps, state.liveWallWatts.roundToInt()), fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
                     }
                 }
                 ClayWell(modifier = Modifier.weight(1f), radius = 14.dp, padding = 10.dp) {
                     Column {
-                        Text("PID heaters", fontSize = 12.sp, color = clay.ink2)
+                        Text("Heaters (PID)", fontSize = 12.sp, color = clay.ink2)
                         Text("${state.liveHotW.roundToInt()} + ${state.liveBedW.roundToInt()} W", fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = clay.primary)
                         Text("@ ${state.hotendPwmPct}% · B@ ${state.bedPwmPct}%", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
                     }
@@ -310,9 +310,23 @@ fun HomeScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ClayWell(modifier = Modifier.weight(1f), radius = 14.dp, padding = 10.dp) {
                     Column {
-                        Text("Session energy", fontSize = 12.sp, color = clay.ink2)
+                        Text("Motors & fans", fontSize = 12.sp, color = clay.ink2)
+                        val auxTotal = state.liveMotorW + state.liveFanW + state.logicBoardW
+                        Text(String.format(Locale.US, "%.1f W", auxTotal), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = clay.ink)
+                        val fanNote = if (state.hotendAutoFanOn) " (E0)" else ""
+                        Text(
+                            String.format(Locale.US, "%s %dW · Fan %.1fW%s", state.motorPowerState, state.liveMotorW.roundToInt(), state.liveFanW, fanNote),
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            color = clay.muted
+                        )
+                    }
+                }
+                ClayWell(modifier = Modifier.weight(1f), radius = 14.dp, padding = 10.dp) {
+                    Column {
+                        Text("Session (AC)", fontSize = 12.sp, color = clay.ink2)
                         Text(String.format(Locale.US, "%.1f Wh", state.sessionWh), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = clay.ink)
-                        Text(String.format(Locale.US, "%.2f BDT · Peak %d W", costBdt, state.peakWatts.roundToInt()), fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
+                        Text(String.format(Locale.US, "%.2f BDT · Peak %d W", costBdt, state.peakWatts.roundToInt()), fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = clay.muted)
                     }
                 }
             }
@@ -334,7 +348,7 @@ fun HomeScreen(
                 )
             }
             Spacer(Modifier.height(4.dp))
-            Text("${state.liveWatts.roundToInt()} / ${state.psuMaxW} W (80% continuous safe = ${(state.psuMaxW * 0.8f).roundToInt()} W)", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
+            Text("${state.liveWatts.roundToInt()} / ${state.psuMaxW} W DC (80% continuous safe = ${(state.psuMaxW * 0.8f).roundToInt()} W)", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp, color = clay.muted)
         }
         Spacer(Modifier.height(8.dp))
     }
