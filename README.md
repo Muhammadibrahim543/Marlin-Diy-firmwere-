@@ -15,7 +15,7 @@ Complete, production-tested firmware, custom WebUI, Orca Slicer profiles, and **
 | **Build Volume & Centered Bounds** | Bed `200 × 200 mm`, Travel `X: 0..220`, `Y: 4..214`, `Z: 0..200` (`M206 X0 Y0 Z0`) |
 | **Homing Directions** | `X` homes **RIGHT** (`X_HOME_DIR 1`, `INVERT_X_DIR true`, `x_max`), `Y` homes **REAR** (`Y_HOME_DIR -1`, `INVERT_Y_DIR false`, `y_min`), `Z` homes **MIN** via BLTouch (`Z_SAFE_HOMING` at `100, 100`) |
 | **BLTouch & Bed Leveling** | `NOZZLE_TO_PROBE_OFFSET { -24.00, -34.00, Z }` · 4×4 Bilinear ABL (`PROBING_MARGIN 7`, `RIGHT 10`, `FRONT 17`) · Catmull-Rom subdivision · `Fade Height 10 mm` |
-| **Hotend & Cooling** | 40W Cartridge · Strong PID `M301 P28.50 I2.40 D85.00` · Bed PID `M304 P30.64 I2.77 D225.95` · Auto Hotend Fan (`E0_AUTO_FAN_PIN 148`) at **50%** (`128/255`) above `50°C` |
+| **Hotend & Cooling** | 40W Cartridge · Dual-tuned Hotend PID `M301 P12.39 I0.97 D39.38` (100% fan PLA tune; 0% fan ref `P19.56 I1.39 D68.75`) · Bed PID `M304 P30.64 I2.77 D225.95` · Auto Hotend Fan (`E0_AUTO_FAN_PIN 148`) at **50%** (`128/255`) above `50°C` |
 | **Pressure / Linear Advance** | `LIN_ADVANCE` + `EXPERIMENTAL_I2S_LA` + `SMOOTH_LIN_ADVANCE` (`TAU = 0.02`, calibrated PLA `PA = 0.075`) |
 | **Power-Loss Recovery & Progress** | `POWER_LOSS_RECOVERY` (`M413 S1`), `SET_PROGRESS_MANUALLY` + `M73_REPORT` (synced LCD + WebUI ETA) |
 | **LCD & WebUI** | `MKS_MINI_12864_V3` + Custom ESP3D WebUI (`firmware/webUI/index.html.gz`) |
@@ -72,7 +72,7 @@ Every major issue encountered during bring-up, tuning, and print-quality optimiz
 ### Issue 6: Weak Hotend Heating Failed / False Thermal Runaway Alarms
 - **Symptom:** During high-flow prints (e.g., 16-minute Speed Benchy at `235°C` + cooling fan), the weaker 40W hotend dipped and tripped `Heating Failed` / `Thermal Runaway` (and bed oscillation tripped `Heater_ID: bed` on Marlin's tight `20s / 2°C` default).
 - **Verified Fix:**
-  - Upgraded Hotend PID to an aggressive load-holding tune: `M301 P28.50 I2.40 D85.00` (baked into `Configuration.h`).
+  - Upgraded Hotend PID (`M303 E0 S210 C8` dual-run calibrated): **100% Part Fan (`M106 S255`)** yielded `M301 P12.39 I0.97 D39.38` (`bias 235/255 = 92%`, tight `208.71–211.05°C`, active saved EEPROM profile to avoid 100%-fan oscillation since `Ku@100% = 20.64`), while **0% Part Fan (`M107`)** yielded `M301 P19.56 I1.39 D68.75` (`bias 162/255 = 64%`, `Ku = 32.59`, useful reference for zero-fan PETG/ABS). Also baked `12.39 / 0.97 / 39.38` into `Configuration.h`.
   - Enabled `ADAPTIVE_FAN_SLOWING` and widened thermal windows (`WATCH_TEMP_PERIOD 90s`, `THERMAL_PROTECTION_PERIOD 75s / 8°C`, bed `120s / 8°C`).
   - Disabled `THERMAL_PROTECTION_HOTENDS` & `THERMAL_PROTECTION_BED` per user request for testing while keeping `HEATER_0_MAXTEMP 285`, `BED_MAXTEMP 125`, and `MINTEMP 5` active. *(Safety note: Never leave the printer unattended with thermal protection disabled; re-enable once a stronger heater cartridge / silicone sock is installed.)*
 
